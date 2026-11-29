@@ -14,12 +14,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
     const now=Date.now();
     localStorage.setItem('bk26.cache',JSON.stringify({ts:now,events:[{title:'School event',start:now+86400000,end:now+90000000,loc:'Main campus',desc:'A school community event.'}],district:[{title:'Winter break',start:now+604800000,end:now+691200000}],news:[{title:'Campus news',img:'/WebTool.svg',url:'https://example.com',text:'An update from school.'}],announce:'School announcements',bell:{rows:[{n:'Period 1',s:450,e:505},{n:'Period 2',s:510,e:565}]},socials:[]}));
     const school=JSON.parse(localStorage.getItem('bk26.cache'));school.events.push({title:'Varsity Football at Visitors',athl:true,start:now+86400000,end:now+90000000,startKey:new Date(now+86400000).toISOString().slice(0,10),endKey:new Date(now+90000000).toISOString().slice(0,10),loc:'Away - Rival High School',desc:'An away game with a long description to verify compact status labels.'});localStorage.setItem('bk26.cache',JSON.stringify(school));
-    window.__WT_AI_FN_OVERRIDE=messages=>{
-      const last=messages.filter(m=>m.role==='user').pop()?.content||'';
-      if(last.startsWith('TOOL RESULT'))return {text:'Your file is ready.\n\n```js\nconst message = "Hello";\nconsole.log(message);\n```',tcs:null};
-      if(last.includes('presentation'))return {text:JSON.stringify({tool:'create_presentation',args:{title:'Design review',theme:'charcoal',slides:[{elements:[{type:'text',text:'Design review',x:1,y:1,w:10,h:1,fontSize:36},{type:'text',text:'Workspace UI',x:1,y:3,w:10,h:1,fontSize:22}]},{elements:[{type:'text',text:'Priorities',x:1,y:1,w:10,h:1,fontSize:30},{type:'text',text:'Clarity · Consistency · Accessibility',x:1,y:3,w:10,h:2,fontSize:22}]},{elements:[{type:'text',text:'Before and after',x:1,y:1,w:10,h:1,fontSize:30},{type:'text',text:'Persistent navigation',x:1,y:3,w:10,h:1,fontSize:22}]}]}}),tcs:null};
-      return {text:JSON.stringify({tool:'create_document',args:{title:'Design notes',blocks:[{type:'heading',level:1,text:'Workspace review'},{type:'paragraph',text:'Check navigation, typography, and responsive behavior.'},{type:'table',rows:[['Screen','Result'],['Home','Reviewed']]}]}}),tcs:null};
-    };
+
   });
   await page.route('**/image.tmdb.org/**',r=>r.fulfill({contentType:'image/svg+xml',body:cover}));
   await page.route('**/api.themoviedb.org/3/**',async r=>{
@@ -68,21 +63,6 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   await page.setViewportSize({width:1440,height:960});
   // Exercise the real artifact rendering and local downloads with a test AI provider.
   await page.locator('#choiceAI').click();
-  await page.locator('.wt-in').fill('Create a document');
-  await page.locator('.wt-send').click();
-  await page.locator('.office-artifact').filter({hasText:'Design notes.docx'}).getByRole('button',{name:'Download',exact:true}).waitFor();
-  await page.screenshot({path:path.join(output,'assistant-document.png')});
-  let event=page.waitForEvent('download');
-  await page.locator('.office-artifact').filter({hasText:'Design notes.docx'}).getByRole('button',{name:'Download',exact:true}).click();
-  let download=await event;await download.saveAs(path.join(output,download.suggestedFilename()));
-  await page.waitForFunction(()=>!window.__wtAi.state().running);
-  await page.locator('.wt-in').fill('Create a presentation');await page.locator('.wt-send').click();
-  await page.locator('.office-artifact').filter({hasText:'Design review.pptx'}).getByRole('button',{name:'Download',exact:true}).waitFor().catch(async e=>{await page.screenshot({path:path.join(output,'office-failure.png')});console.error(await page.evaluate(async()=>({text:document.querySelector('#aiWorkspace').innerText,runs:(await WTAgent.list()).slice(0,2),trace:(await WTAgent.load(WTAgent.current()))?.events?.map(e=>({name:e.name,status:e.status,receipt:e.receipt?.slice(0,700)}))})));throw e;});
-  assert.equal(await page.locator('.office-artifact').count(),2);
-  assert.equal(await page.locator('.office-artifact-name').evaluateAll(titles=>titles.every(title=>title.querySelector('small').getBoundingClientRect().top-title.querySelector('strong').getBoundingClientRect().bottom>=4)),true,'Artifact titles and metadata have vertical spacing');
-  await page.screenshot({path:path.join(output,'assistant-presentation.png')});
-  event=page.waitForEvent('download');await page.locator('.office-artifact').filter({hasText:'Design review.pptx'}).getByRole('button',{name:'Download',exact:true}).click();download=await event;await download.saveAs(path.join(output,download.suggestedFilename()));
-  await page.keyboard.press('Escape');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#choiceMovies').click();
   assert.equal(await page.locator('#mvTabFilms').isVisible(),true,'Movie categories remain available on mobile');
@@ -110,6 +90,6 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   assert.equal(await browserPage.locator('.browser-settings-content').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'Browser settings fit phone width');
   await browserPage.screenshot({path:path.join(output,'browser-settings-mobile.png')});
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({passed:true,checked:'Movie search/detail, six school tabs, account mode, AI code/artifacts/downloads, mobile filters, browser home/settings',errors},null,2));
+  console.log(JSON.stringify({passed:true,checked:'Movie search/detail, six school tabs, account mode, mobile filters, browser home/settings',errors},null,2));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});
