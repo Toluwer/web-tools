@@ -45,9 +45,24 @@
   var schoolNote=node('p','context-note');schoolNote.innerHTML='<strong>Ahead of your day.</strong>School updates, events, and schedules, together in one workspace.';schoolSide.appendChild(schoolNote);
   while(school.firstChild)schoolContent.appendChild(school.firstChild);
   school.append(schoolSide,schoolContent);
-  var intro=$('beamIntro'),introLayout=node('div','chat-intro'),chatWelcome=node('div','chat-welcome');
-  chatWelcome.innerHTML='<h2>Good conversations start here.</h2><p>A place to catch up, share an idea, and keep your people close.</p><div class="chat-capabilities"><span>'+ $('choiceBeam').querySelector('svg').outerHTML+'Room chat and direct messages</span><span>'+ $('choiceChecker').querySelector('svg').outerHTML+'Files, pictures, and documents</span><span>'+ $('choiceHome').querySelector('svg').outerHTML+'Your account, across your devices</span></div>';
+  var intro=$('beamIntro'),introLayout=node('div','chat-intro'),chatWelcome=node('header','chat-welcome');
+  chatWelcome.append(node('h2','','Chat'),node('p','','Sign in or choose the available account option.'));
   introLayout.append(chatWelcome,intro.querySelector('.beam-card'));intro.appendChild(introLayout);
+  var chatInput=$('beamMsg'),chatRow=chatInput?.closest('.beam-chatrow'),chatLog=document.querySelector('.beam-log'),chatReply=document.querySelector('.beam-reply');
+  if(chatInput)chatInput.setAttribute('aria-label','Message');
+  if(chatLog){chatLog.setAttribute('role','log');chatLog.setAttribute('aria-label','Messages');chatLog.setAttribute('aria-live','off');}
+  if(chatRow){
+    chatRow.setAttribute('role','group');chatRow.setAttribute('aria-label','Message composer');
+    if(chatReply&&chatReply.parentNode===chatRow.parentNode){
+      var composer=node('div','chat-composer');
+      chatRow.before(composer);
+      composer.append(chatReply,chatRow);
+    }else chatRow.classList.add('chat-composer-standalone');
+  }
+  if(chatReply){chatReply.setAttribute('role','group');chatReply.setAttribute('aria-label','Reply context');}
+  var chatSearch=$('beamSearchBtn'),chatDrawer=$('beamDrawerBtn');
+  if(chatSearch)chatSearch.setAttribute('aria-label','Search messages');
+  if(chatDrawer)chatDrawer.setAttribute('aria-label','Chat details');
   // Reuse the original navigation buttons in both responsive layouts.
   var globalSide=node('aside','workspace-sidebar');globalSide.id='workspaceSidebar';globalSide.setAttribute('aria-label','Workspace navigation');
   globalSide.innerHTML='<div class="sidebar-heading"><strong>Webtool</strong><button type="button" id="sidebarFinder" aria-label="Find a tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button></div><div class="sidebar-section-title">Workspace</div>';
