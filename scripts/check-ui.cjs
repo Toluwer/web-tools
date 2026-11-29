@@ -62,9 +62,9 @@ fs.mkdirSync(output,{recursive:true});
   await page.locator('#choiceHome').click();
   await page.locator('#assistantPrompt').fill('Help me write an outline');
   await page.locator('#assistantForm button').click();
-  assert.equal(await page.getByRole('textbox',{name:'Message',exact:true}).inputValue(),'Help me write an outline');
+  assert.equal(await page.locator('.wt-in').inputValue(),'Help me write an outline');
   await page.screenshot({path:path.join(output,'assistant-desktop.png')});
-  await page.getByRole('button',{name:'API settings',exact:true}).click();
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.screenshot({path:path.join(output,'ai-settings-desktop.png')});
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   for(const width of [390,768]){

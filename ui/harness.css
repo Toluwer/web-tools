@@ -1,0 +1,79 @@
+body[data-view=ai] { --bg:#212121; --surface:#2f2f2f; --control-bg:#2f2f2f; --control-hover:#383838; --control-border:#414141; }
+body[data-view=ai] .workspace-sidebar { background:#171717; }
+.ai-workspace { --conversation-width:768px; background:#212121; }
+.ai-workspace>.wt-head { padding-block:14px; border-bottom:0; }
+.ai-workspace .wt-hname { font-size:20px; letter-spacing:-.4px; }
+.ai-workspace .wt-hstat:empty { display:none; }
+.ai-workspace .wt-head .wt-x { background:transparent; }
+.ai-workspace .wt-log { padding-top:24px; padding-bottom:32px; }
+.ai-workspace .wt-msg.u { border:0; border-radius:24px; background:#303030; padding:12px 20px; }
+.ai-workspace .wt-msg.a { border:0; background:transparent; }
+.ai-workspace .wt-meta { opacity:.65; font-size:11px; }
+.ai-workspace .wt-prose { line-height:1.8; }
+.ai-workspace .ai-composer { background:linear-gradient(transparent,#212121 20%); padding-top:16px; }
+.ai-workspace .ai-composer-surface { background:#303030; border:1px solid #414141; border-radius:26px; padding:10px 14px; box-shadow:0 8px 36px #0002; }
+.ai-workspace .wt-foot { border:0; margin-top:0; }
+.ai-workspace .wt-send { background:#ececec; color:#171717; }
+.ai-workspace .wt-send:hover { background:white; }
+.ai-workspace .wt-activity summary { min-height:36px; font-size:13px; }
+.ai-workspace .wt-activity-body { max-height:420px; overflow:auto; }
+.harness-stream { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ai-empty { position:absolute; top:36%; left:20px; right:20px; text-align:center; pointer-events:none; }
+.ai-empty[hidden] { display:none; }
+.ai-empty h2 { font-size:28px; letter-spacing:-.7px; font-weight:550; color:#eee; }
+.ai-history { display:none; margin-top:24px; min-height:0; overflow:auto; }
+body[data-view=ai] .ai-history { display:block; }
+.ai-history h2 { font:500 12px var(--ui-font); color:#8e8e8e; padding:0 12px 8px; }
+.ai-thread { display:block; width:100%; text-align:left; padding:10px 12px; border:0; border-radius:9px; color:#ccc; background:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:13px var(--ui-font); cursor:pointer; }
+.ai-thread:hover,.ai-thread.selected { background:#292929; color:#fff; }
+.ai-thread:disabled { opacity:.5; cursor:default; }
+.harness-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.ai-taskbar { flex:none; padding:0 32px 10px; color:#a8a8a8; }
+.ai-taskbar .office-button { background:transparent; border:1px solid #444; padding:6px 12px; min-height:32px; border-radius:18px; font-size:12px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.harness-status { margin-left:auto; font-size:12px; color:#999; }
+.harness-plan { flex:none; max-height:150px; overflow:auto; padding:8px max(20px,calc((100% - 768px)/2)); font-size:13px; border-bottom:1px solid #ffffff0c; }
+.harness-plan[hidden] { display:none; }
+.harness-plan ol { list-style:none; padding:0; margin:0; display:grid; gap:5px; }
+.harness-plan li { display:flex; gap:10px; color:#999; }
+.harness-plan .plan-in_progress { color:#eee; }
+.harness-plan .plan-completed { color:#a3bfa9; }
+.harness-dialog { margin:auto; width:min(1080px,94vw); max-height:90dvh; overflow:auto; padding:24px; border:1px solid #404040; border-radius:18px; color:#eee; background:#212121; box-shadow:0 24px 100px #0008; font:14px/1.5 var(--ui-font,system-ui); }
+.harness-dialog::backdrop { background:#0009; }
+.harness-dialog>header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
+.harness-dialog h2 { font-size:20px; font-weight:600; margin:0; }
+.harness-dialog h3 { font-size:13px; font-weight:500; }
+.harness-dialog input,.harness-dialog select,.harness-editor { border:1px solid #444; background:#181818; color:#eee; border-radius:8px; padding:9px 12px; min-width:0; font:inherit; }
+.harness-dialog select { max-width:300px; }
+.harness-files-layout { display:grid; grid-template-columns:200px minmax(0,1fr); gap:16px; margin-top:16px; }
+.harness-file-list { overflow:auto; max-height:58dvh; border-right:1px solid #333; padding-right:8px; }
+.harness-file { display:block; width:100%; background:transparent; border:0; padding:8px; text-align:left; overflow-wrap:anywhere; color:#bbb; cursor:pointer; border-radius:6px; font:12px/1.5 ui-monospace,monospace; }
+.harness-file:hover { background:#333; color:#fff; }
+.harness-source { min-width:0; display:flex; flex-direction:column; gap:10px; }
+.harness-editor { width:100%; min-height:40dvh; resize:vertical; white-space:pre; overflow:auto; font:13px/1.6 ui-monospace,monospace; tab-size:2; }
+.harness-muted { color:#999; font-size:12px; }
+.harness-error { color:#efaaa4; font-size:13px; padding:10px; overflow-wrap:anywhere; }
+.harness-output,.harness-trace,.harness-dialog pre { white-space:pre-wrap; overflow:auto; max-height:420px; padding:12px; background:#171717; border-radius:8px; font:12px/1.6 ui-monospace,monospace; overflow-wrap:anywhere; }
+.harness-diff { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.harness-diff>div { min-width:0; }
+.harness-change { padding:12px 0; border-top:1px solid #393939; }
+.harness-run { padding:16px 0; border-top:1px solid #393939; }
+.harness-run strong { font-weight:500; overflow-wrap:anywhere; }
+.harness-setting { display:flex; justify-content:space-between; gap:16px; align-items:center; margin:16px 0; }
+.harness-setting input[type=number] { width:140px; }
+.harness-local { display:flex; flex-direction:column; gap:12px; border-top:1px solid #444; padding-top:16px; margin-top:20px; }
+.harness-local h3 { font-size:16px; }
+.harness-approval { padding:16px; border:1px solid #626044; border-radius:14px; background:#323128; }
+.harness-preview { width:100%; min-height:60dvh; border:0; background:white; border-radius:8px; }
+@media(max-width:640px) {
+  .ai-taskbar { padding:0 12px 8px; gap:6px; }
+  .ai-taskbar .office-button { font-size:11px; max-width:120px; padding:5px 9px; }
+  .harness-status { flex-basis:100%; margin:0; }
+  .harness-plan { max-height:115px; font-size:12px; padding:8px 16px; }
+  .harness-files-layout { grid-template-columns:1fr; }
+  .harness-file-list { max-height:110px; border:0; border-bottom:1px solid #333; }
+  .harness-editor { min-height:30dvh; }
+  .harness-diff { grid-template-columns:1fr; }
+  .harness-dialog { padding:16px; }
+  .ai-history { display:none!important; }
+  .ai-empty h2 { font-size:24px; }
+}

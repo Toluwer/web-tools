@@ -3,7 +3,7 @@
   'use strict';
   const iconMap={choiceHome:'home',choiceChecker:'checker',choiceTest:'test',choiceMovies:'movies',choiceBrook:'school',choiceBeam:'chat',choiceGust:'browser'};
   Object.keys(iconMap).forEach(function(id){var b=document.getElementById(id);b.querySelector('svg').outerHTML=WTIcon(iconMap[id]);});
-  [['choiceAI','AI assistant','ai'],['choiceDocuments','Documents','documents']].forEach(function(item){var b=document.createElement('button');b.id=item[0];b.type='button';b.className='dock-item';b.innerHTML=WTIcon(item[2])+'<span class="dk-lab">'+item[1]+'</span>';document.getElementById('dock').appendChild(b);b.addEventListener('click',function(){if(item[0]==='choiceAI')window.WebtoolAssistant.open();else window.showView('documents');});});
+  [['choiceAI','AI assistant','ai'],['choiceDocuments','Documents','documents']].forEach(function(item){var b=document.createElement('button');b.id=item[0];b.type='button';b.className='dock-item';b.innerHTML=WTIcon(item[2])+'<span class="dk-lab">'+item[1]+'</span>';document.getElementById('dock').appendChild(b);b.addEventListener('click',function(){if(item[0]==='choiceAI')window.__wtAi.open();else window.showView('documents');});});
   [['beamSearchBtn','search'],['beamDrawerBtn','menu'],['beamCloudIc','cloud']].forEach(function(item){var b=document.getElementById(item[0]);if(b)b.innerHTML=WTIcon(item[1]);});
   var tools = [
     {id:'choiceChecker',name:'Link checker',desc:'Find available links from the latest posts.',group:'Links'},
@@ -11,7 +11,7 @@
     {id:'choiceMovies',name:'Movies & series',desc:'Find something to watch. Pick up where you left off.',group:'Explore'},
     {id:'choiceBrook',name:'Brookwood Hub',desc:'Your day, events, news, and school schedule.',group:'Explore'},
     {id:'choiceBeam',name:'Chat',desc:'Stay in touch, share files, and start a conversation.',group:'Connect'},
-    {id:'choiceAI',name:'AI assistant',desc:'Ask a question or work on a code project.',group:'Create'},
+    {id:'choiceAI',name:'AI assistant',desc:'Create, research, write, and work with your files.',group:'Create'},
     {id:'choiceDocuments',name:'Documents',desc:'Open documents and presentations in a dedicated workspace.',group:'Create'},
     {id:'choiceGust',name:'Browser',desc:'Open your browser in a separate workspace.',group:'Explore'}
   ];
@@ -169,7 +169,7 @@
   document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(dialog.open)closeFinder(false);else openFinder();}});
   $('assistantForm').addEventListener('submit',function(e){
     e.preventDefault();
-    window.WebtoolAssistant.compose($('assistantPrompt').value);
+    if(window.__wtAi){window.__wtAi.setCfg({on:1});window.__wtAi.open();var input=document.querySelector('.wt-in');if(input){input.value=$('assistantPrompt').value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}}
   });
   window.wtShellSync=function(name){
     $('workspaceName').textContent=names[name]||'Home'; document.body.dataset.view=name;
@@ -191,11 +191,10 @@
     else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}
   });
   window.WTOffice.mount();
-  window.WebtoolAssistant.mount();
   $('homeTitle').textContent='All tools';
   $('homeTitle').nextElementSibling.remove();
   $('toolsTitle').textContent='Browse tools';
-  $('assistantTitle').nextElementSibling.textContent='Ask a question or open a coding project.';
+  $('assistantTitle').nextElementSibling.textContent='Ask a question or start a document.';
   $('startScreen').insertBefore($('assistantTitle').closest('.home-assistant'),$('startScreen').querySelector('.home-section'));
   $('assistantTitle').lastChild.textContent=' Webtool AI';
 

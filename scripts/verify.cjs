@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
 const names = process.argv.slice(2);
-const checks = names.length ? names : ['ui','ui-states','workspaces','expansion','chat-sync','assistant'];
+const checks = names.length ? names : ['ui','ui-states','workspaces','expansion','generation','chat-sync','harness'];
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png'};
 const root = path.resolve(__dirname,'..');
 const server = http.createServer((req,res) => {

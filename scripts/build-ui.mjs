@@ -8,6 +8,7 @@ const read=p=>readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'));
 const loading=read('ui/loading.css');
 let html=read('WebTool.html');
+html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
 const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
@@ -60,7 +61,7 @@ html=html.replace(/\n<\/body>\s*/g,'\n');
 const end=html.lastIndexOf('</html>');
 html=html.slice(0,end).trimEnd()+'\n\n'+shell+'\n</body>\n</html>\n';
 html=html.replace('["input", "focus", "click", "scroll", "cut", "paste"].forEach','["input", "focus", "click", "scroll", "cut", "paste", "cm:sync"].forEach');
-html=html.replace(/((V\.msg)\.value = "";)(?! \2\.dispatchEvent)/g,(_,assignment,input)=>assignment+' '+input+'.dispatchEvent(new Event("cm:sync"));');
+html=html.replace(/((aiIn|V\.msg)\.value = "";)(?! \2\.dispatchEvent)/g,(_,assignment,input)=>assignment+' '+input+'.dispatchEvent(new Event("cm:sync"));');
 let browserLoader=read('ui/browser-loader.html').replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n</style>').replace('<title>&middot;</title>','<title>Webtool browser</title>').replace('content="#000000"','content="#141414"').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
 write('ui/browser-loader.html',browserLoader);
 // Escape literal script end tags because this HTML is carried inside a script.
@@ -92,6 +93,6 @@ if(!loader.includes('getElementById("retry").addEventListener'))loader=loader.re
 write('loader.html',loader);
 await import('./upgrade-workspaces.mjs?build='+Date.now());
 await import('./upgrade-wisps.mjs?build='+Date.now());
-await import('./embed-assistant.mjs?build='+Date.now());
+await import('./upgrade-generation.mjs?build='+Date.now());
 
 console.log('Embedded Webtool and browser designs, and rebuilt the navigation shell.');

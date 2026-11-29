@@ -8,7 +8,6 @@ on:
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
-      - 'tsconfig.json'
       - '.github/workflows/build-ui.yml'
 permissions:
   contents: write
@@ -31,7 +30,7 @@ jobs:
         run: npx playwright install --with-deps chrome
       - name: Verify UI
         run: |
-          npm run typecheck
+          npm run test:host
           npm run test:ui
       - name: Upload verification screenshots
         if: always()
@@ -40,7 +39,8 @@ jobs:
           name: ui-verification
           path: |
             artifacts/ui/
-            artifacts/assistant/
+            artifacts/harness/
+            artifacts/generation/
           if-no-files-found: ignore
       - name: Commit generated output
         if: github.ref == 'refs/heads/main'

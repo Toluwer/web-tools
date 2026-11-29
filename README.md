@@ -14,7 +14,7 @@ Bookmark one of these:
 - **Movies**: browse and watch movies and shows
 - **Brookwood Hub**: school events, news, and bell schedule; the days-off countdown clicks between total days, business days, and weeks + days
 - **Chat**: chat room with accounts and DMs; durable device history and conflict-aware account synchronization; file cards remain in history, while temporary hosting links expire on their provider’s schedule
-- **WebTool AI**: conversations and a browser-based coding workspace powered by your model API. See [API setup and Project mode](ui/HARNESS.md).
+- **WebTool AI**: a persistent assistant workspace with file editing, plans, actual JavaScript execution and tests, repair loops, resumable runs, streamed API responses, separate conversations, and editable Office files. An optional local runtime adds real shell commands and installed development tools without a hosted execution service. See the [harness guide](ui/HARNESS.md).
 - **Browse the web**: a full browser through a proxy
 
 Movie data comes from [TMDB](https://www.themoviedb.org). The browser is [GUST](https://github.com/nautilus-os/GUST) (AGPLv3).

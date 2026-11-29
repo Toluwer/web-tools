@@ -5,9 +5,10 @@
     "build": "node scripts/build-ui.mjs",
     "vendor:office": "node scripts/vendor-office.mjs",
     "test:ui": "node scripts/verify.cjs",
-    "audit:wisps": "node scripts/verify-wisps.cjs",
-    "test:assistant": "node scripts/verify.cjs assistant",
-    "typecheck": "tsc --noEmit"
+    "test:harness": "node scripts/verify.cjs harness",
+    "agent:host": "node scripts/agent-host.mjs",
+    "test:host": "node scripts/check-agent-host.mjs",
+    "audit:wisps": "node scripts/verify-wisps.cjs"
   },
   "devDependencies": {
     "@mozilla/readability": "0.6.0",
@@ -17,10 +18,10 @@
     "docx": "9.5.1",
     "docx-preview": "0.4.1",
     "esbuild": "0.25.12",
+    "html2canvas": "1.4.1",
     "jszip": "3.10.1",
     "playwright": "1.62.1",
     "pptxgenjs": "4.0.1",
-    "typescript": "5.9.3",
     "ws": "8.18.3"
   }
 }
