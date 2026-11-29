@@ -34,7 +34,8 @@
         var details=el('details');details.append(el('summary',null,'Inspect request'),el('pre',null,JSON.stringify(data.args,null,2)));body.append(details);row.append(summary,body);aiLogEl.append(row);rows.push({id:data.id,row,body,time,start:Date.now()});aiScroll();
       }else if(kind==='result'){
         var step=rows.find(r=>r.id===data.id&&!r.done);if(step){step.done=true;var failed=data.res?.error||data.res?.ok===false;step.time.textContent=(failed?'Failed · ':'Done · ')+((Date.now()-step.start)/1000).toFixed(1)+'s';var details=el('details');details.append(el('summary',null,'Inspect result'),el('pre',null,JSON.stringify(Object.fromEntries(Object.entries(data.res||{}).filter(([k])=>!k.startsWith('_'))),null,2)));step.body.append(details);if(failed){step.row.open=true;step.body.prepend(el('p','wt-activity-error',data.res.error||'Verification failed. Open the result for test failures.'));}}
-      }else if(kind==='plan'){window.WTHarnessUI?.plan(data);}
+      }else if(kind==='reset_delta'){streamBubble?.remove();streamBubble=null;}
+      else if(kind==='plan'){window.WTHarnessUI?.plan(data);}
       else if(kind==='delta'){aiWork('Responding…');if(!streamBubble){streamBubble=el('div','wt-msg a harness-stream');streamBubble.setAttribute('aria-label','Response in progress');aiLogEl.append(streamBubble);}streamBubble.textContent+=data;aiScroll();}
       note?.(kind,data);
     },{ask:aiAsk,tool:aiToolRun,system:aiSysFor,definitions:()=>AI_FN_TOOLS,workspaceId:id,conversationId:panel?WTConversation.active():null,onWorkspace:panel?setActiveWorkspace:null,budget:harnessSettings,approve:(call,signal)=>WTHarnessUI.approve(call,signal)},resumeId);

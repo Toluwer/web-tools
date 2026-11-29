@@ -184,8 +184,8 @@
           signal.throwIfAborted(); r.usage.requests++; r.usage.input += Number(out?.usage?.prompt_tokens) || 0; r.usage.output += Number(out?.usage?.completion_tokens) || 0;
           const raw = String(out?.text || ''), json = parse(raw);
           if (out?.finishReason === 'length' || out?.invalidCalls) {
-            if (++malformed >= 3) throw Error('The provider repeatedly returned incomplete tool arguments. Resume with smaller file edits.');
-            r.messages.push({role: 'user', content: 'The previous response was truncated or invalid. No partial calls ran. Use smaller complete file edits and continue the full requested scope.'}); continue;
+            if (++malformed >= 3) throw Error('The provider repeatedly returned incomplete responses. Resume to retry the saved request.');
+            r.messages.push({role: 'user', content: 'The previous response was incomplete. No partial call ran. Return one tool call with complete arguments, or a final reply when the task is finished.'}); continue;
           }
           let calls = out?.tcs?.length ? structuredClone(out.tcs) : json?.tool ? [{id: 'call_' + crypto.randomUUID(), name: json.tool, args: typeof json.args === 'string' ? parse(json.args) : json.args || {}}] : [];
           if (!calls.length && r.needsOffice && !r.outputSeen) {

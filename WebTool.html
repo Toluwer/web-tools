@@ -2031,14 +2031,22 @@ CITATIONS: references:[{id,title,author,year,url}] must contain actual sources. 
  function execute(p,entry,signal){return new Promise((resolve,reject)=>{
   const frame=document.createElement('iframe'),token=crypto.randomUUID();frame.hidden=true;frame.sandbox='allow-scripts';frame.title='Isolated Office compiler';
   const workerCode=engines.word+'\n'+engines.slides+'\n'+String.raw`
-onmessage=async({data})=>{try{const files=data.files,assets=data.assets,outputs=[];const cache=Object.create(null),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+onmessage=async({data})=>{try{const files=data.files,assets=data.assets,outputs=[],pending=[];const cache=Object.create(null),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 self.docx=WTWordEngine.api;const require=(name)=>{if(name==='docx')return WTWordEngine.api;if(name==='pptxgenjs')return PptxGenJS;name=name.replace(/^\.\//,'');if(cache[name])return cache[name].exports;if(!Object.hasOwn(files,name))throw Error('Missing local module '+name);const module={exports:{}};cache[name]=module;new Function('module','exports','require','assets',files[name])(module,module.exports,require,assets);return module.exports;};
-const emit=async(name,value)=>{if(value instanceof Blob)value=await value.arrayBuffer();if(value instanceof ArrayBuffer)value=new Uint8Array(value);if(!ArrayBuffer.isView(value))throw Error('emit requires Blob, ArrayBuffer or bytes');outputs.push({name,bytes:new Uint8Array(value.buffer,value.byteOffset,value.byteLength)});};
-const entrySource=files[data.entry].replace(/(^|\n)([A-Za-z_$][\w$]*)\(\);?\s*$/,'$1await $2();');await new AsyncFunction('assets','require','emit',entrySource)(assets,require,emit);if(!outputs.length)throw Error('Build produced no files. Call await emit(filename, bytes).');postMessage({outputs},outputs.map(o=>o.bytes.buffer));}catch(e){postMessage({error:e.message,stack:e.stack});}};`;
+const emit=(name,value)=>{const task=(async()=>{value=await value;if(value instanceof Blob)value=await value.arrayBuffer();if(value instanceof ArrayBuffer)value=new Uint8Array(value);if(!ArrayBuffer.isView(value))throw Error('emit requires a Blob, ArrayBuffer or byte array');return {name,bytes:new Uint8Array(value.buffer,value.byteOffset,value.byteLength).slice()};})();pending.push(task);task.catch(()=>{});return task;};
+const entrySource=files[data.entry].replace(/(^|\n)([A-Za-z_$][\w$]*)\(\);?\s*$/,'$1return await $2();');
+const module={exports:{}};
+const result=await new AsyncFunction('assets','require','emit','module','exports',entrySource)(assets,require,emit,module,module.exports);
+if(!pending.length){
+  const artifact=result??module.exports;
+  if(artifact instanceof Blob||artifact instanceof ArrayBuffer||ArrayBuffer.isView(artifact))emit(data.filename,artifact);
+  else if(artifact&&typeof artifact.name==='string'&&('bytes'in artifact))emit(artifact.name,artifact.bytes);
+}
+outputs.push(...await Promise.all(pending));if(!outputs.length)throw Error('The entry ran without exporting a file. Return finished Office bytes or call emit(filename, bytes) from the entry. If the source defines a generator function, call it and return its result.');postMessage({outputs},outputs.map(o=>o.bytes.buffer));}catch(e){postMessage({error:e.message,stack:e.stack});}};`;
   const script=`let worker;addEventListener('message',e=>{if(e.source!==parent||e.data.token!==${JSON.stringify(token)})return;worker=new Worker(URL.createObjectURL(new Blob([${JSON.stringify(workerCode)}],{type:'text/javascript'})));worker.onmessage=e=>parent.postMessage({token:${JSON.stringify(token)},...e.data},'*');worker.onerror=e=>parent.postMessage({token:${JSON.stringify(token)},error:e.message},'*');worker.postMessage(e.data.project);});parent.postMessage({token:${JSON.stringify(token)},ready:true},'*');`;
   frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; worker-src blob:; connect-src \'none\'"><script>'+script.replace(/<\/script/gi,'<\\/script')+'<\/script>';
   let timer;function cleanup(){clearTimeout(timer);removeEventListener('message',receive);signal?.removeEventListener('abort',abort);frame.remove();}function fail(e){cleanup();reject(e);}function abort(){fail(new DOMException('Build stopped; project source is saved.','AbortError'));}
-  function receive(e){if(e.source!==frame.contentWindow||e.data?.token!==token)return;if(e.data.ready){frame.contentWindow.postMessage({token,project:{files:p.files,assets:Object.fromEntries(Object.entries(p.assets).map(([k,v])=>[k,v.data])),entry}},'*');return;}if(e.data.error){fail(Error(e.data.error+'\n'+(e.data.stack||'')));return;}cleanup();resolve(e.data.outputs);}
+  function receive(e){if(e.source!==frame.contentWindow||e.data?.token!==token)return;if(e.data.ready){frame.contentWindow.postMessage({token,project:{files:p.files,assets:Object.fromEntries(Object.entries(p.assets).map(([k,v])=>[k,v.data])),entry,filename:(String(p.title||'Untitled').replace(/[^\w .-]/g,'').trim().slice(0,100)||'Untitled')+'.'+p.type}},'*');return;}if(e.data.error){const stack=(e.data.stack||'').split('\n').slice(1,7).join('\n');fail(Error(e.data.error+(stack?'\n'+stack:'')));return;}cleanup();resolve(e.data.outputs);}
   addEventListener('message',receive);signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted){abort();return;}timer=setTimeout(()=>fail(Error('Compiler timed out. Source is saved; split the work into smaller files and rerun.')),120000);document.body.append(frame);
  });}
  async function inspectPackage(zip,kind){const names=Object.keys(zip.files),text=await zip.file(kind==='docx'?'word/document.xml':'ppt/presentation.xml').async('string'),xml=new DOMParser().parseFromString(text,'application/xml'),w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';if(kind==='docx')return {paragraphs:xml.getElementsByTagNameNS(w,'p').length,tables:xml.getElementsByTagNameNS(w,'tbl').length,mathObjects:xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/officeDocument/2006/math','oMath').length,landscapeSections:[...xml.getElementsByTagNameNS(w,'pgSz')].filter(n=>n.getAttributeNS(w,'orient')==='landscape').length,maxColumns:Math.max(1,...[...xml.getElementsByTagNameNS(w,'cols')].map(n=>Number(n.getAttributeNS(w,'num')||1))),footnotes:names.includes('word/footnotes.xml'),headers:names.filter(n=>/^word\/header\d+\.xml$/.test(n)).length,footers:names.filter(n=>/^word\/footer\d+\.xml$/.test(n)).length};return {slides:names.filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).length,charts:names.filter(n=>/^ppt\/charts\/chart\d+\.xml$/.test(n)).length,notes:names.filter(n=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n)).length,media:names.filter(n=>/^ppt\/media\/[^/]+$/.test(n)).length};}
@@ -2050,7 +2058,7 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
  const str={type:'string'},num={type:'number'};const definitions={
  create_build:{description:'Start a saved native DOCX/PPTX project. Use for substantial documents/decks instead of one huge JSON specification.',parameters:obj({title:str,type:{type:'string',enum:['docx','pptx']},brief:str,requirements:{type:'object',properties:{math:{type:'boolean'},landscape:{type:'boolean'},columns:{type:'integer'}}}}),run:create},
  list_builds:{description:'Find saved builds to resume or revise.',parameters:{type:'object',properties:{}},run:async()=>{await init();return {projects:[...projects.values()].map(summary)};}},
- write_build_file:{description:'Save a complete source file or append a small chunk. Files persist between turns. expectedLength is the OLD saved character count when append is true; omit it for a complete replacement. Entry is an async JavaScript body with full docx API, PptxGenJS constructor, assets, local require, and await emit(name, bytes). No network or application access.',parameters:obj({id:str,path:str,content:str,append:{type:'boolean'},expectedLength:num}),run:write},
+ write_build_file:{description:'Save a complete source file or append a small chunk. Files persist between turns. expectedLength is the OLD saved character count when append is true; omit it for a complete replacement. Entry is an async JavaScript body with full docx API, PptxGenJS constructor, assets, local require, and emit(name, bytes). Return Office bytes for automatic naming or use await emit(name, bytes) for an explicit filename. No network or application access.',parameters:obj({id:str,path:str,content:str,append:{type:'boolean'},expectedLength:num}),run:write},
  read_build_file:{description:'Read project brief/list or a source-file range. Retrieve sources before revising.',parameters:obj({id:str,path:str,offset:num,length:num}),run:read},
  office_api:{description:'Search the actual bundled TypeScript API declarations for docx 9.5.1 or PptxGenJS 4.0.1. Query types, options, enum names and method signatures before using unfamiliar features.',parameters:obj({library:{type:'string',enum:['docx','pptxgenjs']},query:str,offset:num}),run:reference},
  add_build_asset:{description:'Load a real image into the sandbox asset map; retain its source and credit. Code receives assets[name] as data URI.',parameters:obj({id:str,name:str,url:str,credit:str}),run:asset},
@@ -2058,7 +2066,7 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
  inspect_build:{description:'Render real Office output and return page images to visually inspect, up to four pages at a time. Check ALL pages for overflow, alignment, readability, content and image quality.',parameters:obj({id:str,outputId:str,pages:{type:'array',items:{type:'integer'}}}),run:inspect},
  finalize_build:{description:'Publish reviewed Office file cards after every page of the current revision has been inspected. Include concrete review notes.',parameters:obj({id:str,reviewNotes:str}),run:finalize}
  };
- const prompt=`\nNATIVE OFFICE WORKFLOW: For substantial DOCX/PPTX use create_build, incremental write_build_file calls, run_build, inspect_build, revise and finalize_build. Preserve the FULL user request. Never simplify to fit a single call. Write sections/slides in local helper modules (CommonJS require('slides/part.js')) and append small chunks with expectedLength. Persist a plan and citations in project files. Use actual library APIs (office_api) without preset/layout restrictions. Code has docx (all exports), PptxGenJS (constructor), assets[name] data URIs, local require and await emit(filename, bytes). DOCX example: const d=new docx.Document({sections:[{children:[new docx.Paragraph('Hello')]}]});await emit('Report.docx',await docx.Packer.toBlob(d)); PPTX example: const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.addSlide().addText('Hello',{x:1,y:1,w:10,h:1,fontSize:32});await emit('Deck.pptx',await p.write({outputType:'arraybuffer'})); No fetch/network; load actual licensed images via add_build_asset. Prefer editable native charts, diagrams, tables, equations and shapes over flattening to images. Use explicit typography, spacing, theme, dimensions, masters/headers/footers, accessibility, alt text, notes and citations as appropriate. Plan the narrative and design for the audience; do not fill slides with generic bullets. Build substantial documents with structured sections, tables, lists, figures, references, numbering and intentional pagination when requested. Use advanced docx API for numbering, math, footnotes, sections, nested/rich tables, links, borders, captions and columns. Inspect all actual rendered pages in batches, repair errors/overflow, rerun and re-inspect changed output. A successful ZIP build is not visual QA. Actual package structure counts are returned by run_build; use them to verify equations, page orientation, columns, charts and notes rather than claiming features that the file does not contain. finalize_build only after visual review. Sources remain editable in the project. Model quality depends on the configured provider. Never claim native Microsoft Word rendering parity.\n`;
+ const prompt=`\nNATIVE OFFICE WORKFLOW: For substantial DOCX/PPTX use create_build, incremental write_build_file calls, run_build, inspect_build, revise and finalize_build. Preserve the FULL user request. Never simplify to fit a single call. Write sections/slides in local helper modules (CommonJS require('slides/part.js')) and append small chunks with expectedLength. Persist a plan and citations in project files. Use actual library APIs (office_api) without preset/layout restrictions. Code has docx (all exports), PptxGenJS (constructor), assets[name] data URIs, local require and await emit(filename, bytes). The entry must produce bytes. A function declaration alone does not run the generator. DOCX example: const d=new docx.Document({sections:[{children:[new docx.Paragraph('Hello')]}]});await emit('Report.docx',await docx.Packer.toBlob(d)); PPTX example: const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.addSlide().addText('Hello',{x:1,y:1,w:10,h:1,fontSize:32});await emit('Deck.pptx',await p.write({outputType:'arraybuffer'})); No fetch/network; load actual licensed images via add_build_asset. Prefer editable native charts, diagrams, tables, equations and shapes over flattening to images. Use explicit typography, spacing, theme, dimensions, masters/headers/footers, accessibility, alt text, notes and citations as appropriate. Plan the narrative and design for the audience; do not fill slides with generic bullets. Build substantial documents with structured sections, tables, lists, figures, references, numbering and intentional pagination when requested. Use advanced docx API for numbering, math, footnotes, sections, nested/rich tables, links, borders, captions and columns. Inspect all actual rendered pages in batches, repair errors/overflow, rerun and re-inspect changed output. A successful ZIP build is not visual QA. Actual package structure counts are returned by run_build; use them to verify equations, page orientation, columns, charts and notes rather than claiming features that the file does not contain. finalize_build only after visual review. Sources remain editable in the project. Model quality depends on the configured provider. Never claim native Microsoft Word rendering parity.\n`;
  window.WTBuild={definitions,prompt,create,write,read,run,inspect,finalize,reference,init,get,list:async()=>{await init();return [...projects.values()].map(summary);}};
 })();
 
@@ -2341,7 +2349,7 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
     if (!response.headers.get('content-type')?.includes('text/event-stream')) return response.json();
     if (!response.body) throw Error('The provider returned an empty response stream.');
     const reader = response.body.getReader(), decoder = new TextDecoder(), message = {role: 'assistant', content: ''}, calls = new Map();
-    let buffer = '', usage, finish, bytes = 0;
+    let buffer = '', usage, finish, bytes = 0, lastIndex;
     function event(block) {
       const data = block.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trimStart()).join('\n');
       if (!data || data === '[DONE]') return;
@@ -2352,12 +2360,28 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
       if (choice?.finish_reason) finish = choice.finish_reason;
       if (typeof delta.content === 'string') { message.content += delta.content; note?.('delta', delta.content); }
       if (delta.extra_content) merge(message.extra_content ||= {}, delta.extra_content);
-      for (const t of delta.tool_calls || []) {
-        const index = t.index ?? 0, c = calls.get(index) || {id: '', type: 'function', function: {name: '', arguments: ''}};
-        if (t.id) c.id = t.id;
-        if (t.function?.name) c.function.name += t.function.name;
-        if (t.function?.arguments) c.function.arguments += t.function.arguments;
-        if (t.extra_content) merge(c.extra_content ||= {}, t.extra_content);
+      const fragments = delta.tool_calls || [];
+      for (const [position, fragment] of fragments.entries()) {
+        const id = fragment.id;
+        let index = fragment.index;
+        if (index == null && id != null && id !== '') {
+          for (const [knownIndex, call] of calls) if (call.id === String(id)) { index = knownIndex; break; }
+          if (index == null) {
+            index = 0;
+            while (calls.has(index)) index++;
+          }
+        }
+        if (index == null) {
+          index = fragments.length > 1 ? position : calls.size <= 1 ? lastIndex ?? 0 : undefined;
+          if (index == null) throw Error('Ambiguous tool call fragments in the response stream.');
+        }
+        lastIndex = index;
+        const c = calls.get(index) || {id: '', type: 'function', function: {name: '', arguments: ''}};
+        if (id != null && id !== '') c.id = String(id);
+        if (fragment.function?.name && c.function.name !== fragment.function.name) c.function.name += fragment.function.name;
+        if (typeof fragment.function?.arguments === 'string') c.function.arguments += fragment.function.arguments;
+        else if (fragment.function?.arguments && !c.function.arguments) c.function.arguments = JSON.stringify(fragment.function.arguments);
+        if (fragment.extra_content) merge(c.extra_content ||= {}, fragment.extra_content);
         calls.set(index, c);
       }
     }
@@ -2379,24 +2403,25 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
     if (!/^https?:\/\//i.test(url)) throw Error('The API endpoint must be an http:// or https:// URL.');
     const endpoint = new URL(url); if (endpoint.username || endpoint.password) throw Error('Put API credentials in the key field, not the endpoint URL.');
     const cacheKey = url + '|' + model, caps = capabilities.get(cacheKey) || {reasoning: true, tools: !jsonProtocol, stream: !jsonProtocol};
+    let useNative = caps.tools, useStream = stream && caps.stream;
     for (let attempt = 0; attempt < 7; attempt++) {
       signal?.throwIfAborted();
       const ctl = new AbortController(), abort = () => ctl.abort(signal?.reason); signal?.addEventListener('abort', abort, {once: true});
       const timer = setTimeout(() => ctl.abort(new DOMException('Provider request timed out.', 'TimeoutError')), 120000);
       let delay;
       try {
-        const body = {model, messages: caps.tools ? messages : plain(messages), max_tokens: 16384};
-        if (caps.tools) { body.tools = tools; body.tool_choice = 'auto'; }
+        const body = {model, messages: useNative ? messages : plain(messages), max_tokens: 16384};
+        if (useNative) { body.tools = tools; body.tool_choice = 'auto'; }
         if (caps.reasoning && !jsonProtocol) body.reasoning_effort = effort;
-        if (stream && caps.stream) body.stream = true;
+        if (useStream) body.stream = true;
         const headers = {'Content-Type': 'application/json'}; if (key) headers.Authorization = 'Bearer ' + key;
         const response = await fetch(url, {method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal});
         if (!response.ok) {
           const raw = (await response.text()).slice(0, 3000); let error; try { error = JSON.parse(raw).error?.message; } catch {}
           if (response.status === 400) {
             if (caps.reasoning) { caps.reasoning = false; continue; }
-            if (body.stream && /stream/i.test(raw)) { caps.stream = false; continue; }
-            if (caps.tools && /tool|function|signature/i.test(raw)) { caps.tools = false; continue; }
+            if (body.stream && /stream/i.test(raw)) { caps.stream = false; useStream = false; continue; }
+            if (useNative && /tool|function|signature/i.test(raw)) { caps.tools = false; useNative = false; continue; }
           }
           if ([429, 502, 503, 504].includes(response.status) && attempt < 6) {
             const retry = response.headers.get('retry-after'), seconds = Number(retry), when = Date.parse(retry);
@@ -2404,17 +2429,37 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
             note?.('wait', Math.ceil(delay / 1000));
           } else throw Error('AI service error ' + response.status + (error ? ': ' + String(error).slice(0, 240) : '. Check the endpoint, key and model in Settings.'));
         } else {
-          const data = await decode(response, ctl.signal, note), choice = data?.choices?.[0], message = choice?.message;
+          let data;
+          try { data = await decode(response, ctl.signal, useStream ? note : undefined); }
+          catch (error) {
+            if (useStream && !ctl.signal.aborted && /stream|tool call fragments/i.test(error.message)) {
+              useStream = false;
+              note?.('reset_delta');
+              continue;
+            }
+            throw error;
+          }
+          const choice = data?.choices?.[0], message = choice?.message;
           if (data?.error) throw Error(data.error.message || 'The API returned an error.');
-          if (!message) throw Error('The endpoint did not return a chat completion. Use an OpenAI-compatible chat/completions URL.');
+          const malformed = /MALFORMED_FUNCTION_CALL/i.test(choice?.finish_reason || '');
+          if (!message && !malformed) throw Error('The endpoint did not return a chat completion. Use an OpenAI-compatible chat/completions URL.');
           const calls = []; let invalid = false;
-          for (const c of message.tool_calls || []) {
+          for (const c of message?.tool_calls || []) {
             let args; try { args = typeof c.function?.arguments === 'string' ? JSON.parse(c.function.arguments) : c.function?.arguments; } catch { invalid = true; continue; }
-            if (!c.id || !c.function?.name || !args || typeof args !== 'object' || Array.isArray(args)) { invalid = true; continue; }
-            calls.push({id: c.id, name: c.function.name, args, raw: c});
+            if (typeof c.function?.name !== 'string' || !c.function.name || !args || typeof args !== 'object' || Array.isArray(args)) { invalid = true; continue; }
+            if (c.id == null || c.id === '') { invalid = true; continue; }
+            const id = String(c.id);
+            if (calls.some(call => call.id === id)) { invalid = true; continue; }
+            calls.push({id, name: c.function.name, args, raw: c});
+          }
+          if ((invalid || malformed) && useNative) {
+            note?.('reset_delta');
+            if (useStream) useStream = false;
+            else useNative = false;
+            continue;
           }
           capabilities.set(cacheKey, caps);
-          return {text: typeof message.content === 'string' ? message.content : '', tcs: calls, message, usage: data.usage, finishReason: choice.finish_reason, invalidCalls: invalid || /MALFORMED_FUNCTION_CALL/i.test(choice.finish_reason || '')};
+          return {text: typeof message?.content === 'string' ? message.content : '', tcs: calls, message, usage: data.usage, finishReason: choice?.finish_reason, invalidCalls: invalid || malformed};
         }
       } catch (e) {
         if (signal?.aborted) throw new DOMException('Stopped', 'AbortError');
@@ -2690,8 +2735,8 @@ const structure=await inspectPackage(zip,kind);const previous=p.outputs.find(v=>
           signal.throwIfAborted(); r.usage.requests++; r.usage.input += Number(out?.usage?.prompt_tokens) || 0; r.usage.output += Number(out?.usage?.completion_tokens) || 0;
           const raw = String(out?.text || ''), json = parse(raw);
           if (out?.finishReason === 'length' || out?.invalidCalls) {
-            if (++malformed >= 3) throw Error('The provider repeatedly returned incomplete tool arguments. Resume with smaller file edits.');
-            r.messages.push({role: 'user', content: 'The previous response was truncated or invalid. No partial calls ran. Use smaller complete file edits and continue the full requested scope.'}); continue;
+            if (++malformed >= 3) throw Error('The provider repeatedly returned incomplete responses. Resume to retry the saved request.');
+            r.messages.push({role: 'user', content: 'The previous response was incomplete. No partial call ran. Return one tool call with complete arguments, or a final reply when the task is finished.'}); continue;
           }
           let calls = out?.tcs?.length ? structuredClone(out.tcs) : json?.tool ? [{id: 'call_' + crypto.randomUUID(), name: json.tool, args: typeof json.args === 'string' ? parse(json.args) : json.args || {}}] : [];
           if (!calls.length && r.needsOffice && !r.outputSeen) {
@@ -16086,7 +16131,8 @@ var RELAY_TTL_MS = (window.__LB_RELAY_TTL_MS || 240000); /* v74.3: a silent rela
         var details=el('details');details.append(el('summary',null,'Inspect request'),el('pre',null,JSON.stringify(data.args,null,2)));body.append(details);row.append(summary,body);aiLogEl.append(row);rows.push({id:data.id,row,body,time,start:Date.now()});aiScroll();
       }else if(kind==='result'){
         var step=rows.find(r=>r.id===data.id&&!r.done);if(step){step.done=true;var failed=data.res?.error||data.res?.ok===false;step.time.textContent=(failed?'Failed · ':'Done · ')+((Date.now()-step.start)/1000).toFixed(1)+'s';var details=el('details');details.append(el('summary',null,'Inspect result'),el('pre',null,JSON.stringify(Object.fromEntries(Object.entries(data.res||{}).filter(([k])=>!k.startsWith('_'))),null,2)));step.body.append(details);if(failed){step.row.open=true;step.body.prepend(el('p','wt-activity-error',data.res.error||'Verification failed. Open the result for test failures.'));}}
-      }else if(kind==='plan'){window.WTHarnessUI?.plan(data);}
+      }else if(kind==='reset_delta'){streamBubble?.remove();streamBubble=null;}
+      else if(kind==='plan'){window.WTHarnessUI?.plan(data);}
       else if(kind==='delta'){aiWork('Responding…');if(!streamBubble){streamBubble=el('div','wt-msg a harness-stream');streamBubble.setAttribute('aria-label','Response in progress');aiLogEl.append(streamBubble);}streamBubble.textContent+=data;aiScroll();}
       note?.(kind,data);
     },{ask:aiAsk,tool:aiToolRun,system:aiSysFor,definitions:()=>AI_FN_TOOLS,workspaceId:id,conversationId:panel?WTConversation.active():null,onWorkspace:panel?setActiveWorkspace:null,budget:harnessSettings,approve:(call,signal)=>WTHarnessUI.approve(call,signal)},resumeId);

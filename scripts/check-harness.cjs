@@ -133,6 +133,30 @@ fs.mkdirSync('artifacts/harness', {recursive: true});
       return {r,executions};
     });
     assert.equal(protocol.r.tcs[0].args.path,'main.js');assert.equal(protocol.r.message.tool_calls[0].extra_content.google.thought_signature,'opaque');assert.equal(protocol.r.usage.prompt_tokens,14);assert.equal(protocol.executions,0);
+    const weatherProtocol = await page.evaluate(async () => {
+      const original = window.fetch, requests = [];
+      const data = rows => new Response(rows.map(row => 'data: '+JSON.stringify(row)+'\n\n').join(''), {headers:{'Content-Type':'text/event-stream'}});
+      window.fetch = async (url, options) => {
+        const body = JSON.parse(options.body);
+        requests.push({stream:!!body.stream,native:!!body.tools});
+        if (requests.length === 1) return data([{choices:[{delta:{tool_calls:[
+          {id:'atl',function:{name:'weather',arguments:'{"location":"Atlanta"}'}},
+          {id:'nyc',function:{name:'weather',arguments:'{"location":"New York"}'}}
+        ]},finish_reason:'tool_calls'}]}]);
+        if (requests.length === 2) return data([{choices:[{delta:{},finish_reason:'MALFORMED_FUNCTION_CALL'}]}]);
+        if (requests.length === 3) return Response.json({choices:[{finish_reason:'MALFORMED_FUNCTION_CALL'}]});
+        return Response.json({choices:[{message:{role:'assistant',content:'{"tool":"weather","args":{"location":"Atlanta"}}'}}]});
+      };
+      try {
+        const opts = {url:'https://weather-fixture.example/chat',model:'fixture',messages:[],tools:[],plain:rows=>rows};
+        const batch = await WTProvider.request(opts);
+        const fallback = await WTProvider.request(opts);
+        return {batch:batch.tcs.map(call=>[call.id,call.args.location]), fallback:JSON.parse(fallback.text), requests};
+      } finally {window.fetch = original;}
+    });
+    assert.deepEqual(weatherProtocol.batch,[['atl','Atlanta'],['nyc','New York']]);
+    assert.deepEqual(weatherProtocol.requests,[{stream:true,native:true},{stream:true,native:true},{stream:false,native:true},{stream:false,native:false}]);
+    assert.equal(weatherProtocol.fallback.args.location,'Atlanta');
     const streamSettings = await page.evaluate(async () => {
       const original = window.fetch, flags = [];
       window.fetch = async (url, options) => {
