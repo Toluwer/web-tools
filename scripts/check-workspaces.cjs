@@ -1,4 +1,4 @@
-const{chromium}=require('playwright');const fs=require('node:fs'),assert=require('node:assert/strict');
+const{chromium}=require('./browser.cjs');const fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({channel:'chrome',headless:true});const p=await b.newPage({viewport:{width:1440,height:960}});const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});await p.exposeFunction('saveOffice',(name,bytes)=>fs.writeFileSync('artifacts/ui/'+name,Buffer.from(bytes)));await p.goto('http://127.0.0.1:8765/WebTool.html');
  assert.equal(await p.locator('.wt-fab,.wt-panel,.wt-back').count(),0,'Old AI popup is removed');
  await p.locator('#choiceAI').click();assert.equal(await p.locator('#aiWorkspace').isVisible(),true);assert.equal(await p.locator('#workspaceName').textContent(),'AI assistant');await p.screenshot({path:'artifacts/ui/ai-workspace.png'});

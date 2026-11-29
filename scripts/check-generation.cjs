@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {chromium}=require('./browser.cjs');const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('WebTool.html','utf8');for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 fs.mkdirSync('artifacts/generation',{recursive:true});
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.fulfill({status:200,body:'{}',contentType:'application/json'}));await page.goto('http://127.0.0.1:8765/WebTool.html');

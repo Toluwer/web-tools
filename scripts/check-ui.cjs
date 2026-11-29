@@ -1,5 +1,5 @@
 /* Run with a local server at WEBTOOL_URL (default port 8765) and Playwright installed. */
-const {chromium}=require('playwright');
+const {chromium}=require('./browser.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');

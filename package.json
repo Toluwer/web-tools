@@ -4,7 +4,10 @@
   "scripts": {
     "build": "node scripts/build-ui.mjs",
     "vendor:office": "node scripts/vendor-office.mjs",
-    "test:ui": "node scripts/check-ui.cjs && node scripts/check-ui-states.cjs && node scripts/check-workspaces.cjs && node scripts/check-expansion.cjs && node scripts/check-generation.cjs && node scripts/check-chat-sync.cjs",
+    "test:ui": "node scripts/verify.cjs",
+    "test:harness": "node scripts/verify.cjs harness",
+    "agent:host": "node scripts/agent-host.mjs",
+    "test:host": "node scripts/check-agent-host.mjs",
     "audit:wisps": "node scripts/verify-wisps.cjs"
   },
   "devDependencies": {

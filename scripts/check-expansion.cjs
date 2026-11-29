@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');
+const {chromium}=require('./browser.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 fs.mkdirSync('artifacts/expansion',{recursive:true});
 (async()=>{

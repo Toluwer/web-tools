@@ -23,7 +23,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "feed unchanged"
           else
-            git commit -m "feed"
+            git commit -m "Commit"
             git push
           fi
       - name: purge jsdelivr

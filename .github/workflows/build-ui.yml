@@ -30,20 +30,17 @@ jobs:
         run: npx playwright install --with-deps chrome
       - name: Verify UI
         run: |
-          python3 -m http.server 8765 > /tmp/webtool-server.log 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
-            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
-            sleep 1
-          done
+          npm run test:host
           npm run test:ui
       - name: Upload verification screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-verification
-          path: artifacts/ui/
+          path: |
+            artifacts/ui/
+            artifacts/harness/
+            artifacts/generation/
           if-no-files-found: ignore
       - name: Commit generated output
         if: github.ref == 'refs/heads/main'

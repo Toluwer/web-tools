@@ -3,11 +3,11 @@ import {writeGenerated} from './write-generated.mjs';
 const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root),'utf8'),p=new URL('WebTool.html',root);let html=read('WebTool.html');
 const api={docx:read('node_modules/docx/dist/index.d.ts'),pptxgenjs:read('node_modules/pptxgenjs/types/index.d.ts')};
 let sources=read('ui/builds.js').replace('/* BUILD_ENGINES */{}',()=>JSON.stringify({word:read('ui/vendor/word.min.js'),slides:read('ui/vendor/pptxgen.bundle.js')})).replace('/* BUILD_API */{}',()=>JSON.stringify(api));
-sources+='\n'+read('ui/agent.js')+'\n'+read('ui/build-ui.js')+'\n'+read('ui/chat-history.js')+'\n'+read('ui/office-review.js')+'\n'+read('ui/conversation.js');
+sources+='\n'+['workspace.js','code-runtime.js','provider.js','harness-tools.js','local-runtime.js','agent.js','build-ui.js','chat-history.js','office-review.js','conversation.js','harness-ui.js'].map(p=>read('ui/'+p)).join('\n');
 const engine='<script>\n'+read('ui/vendor/html2canvas.min.js').replace(/<\/script/gi,'<\\/script')+'\n</script>\n<script>\n'+sources.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');html=html.replace('<!-- workspace-engines:end -->',()=> '<!-- workspace-engines:end -->\n<!-- generation-engine:start -->\n'+engine+'\n<!-- generation-engine:end -->');
 html=html.replace(/  \/\* generation bridge:start \*\/[\s\S]*?  \/\* generation bridge:end \*\/\s*/,'');
-html=html.replace('  aiBuild();\n',()=> '  /* generation bridge:start */\n'+read('ui/generation-bridge.js')+'\n'+read('ui/chat-sync-bridge.js')+'\n  /* generation bridge:end */\n  aiBuild();\n');
+html=html.replace('  aiBuild();\n',()=> '  /* generation bridge:start */\n'+read('ui/generation-bridge.js')+'\n'+read('ui/chat-sync-bridge.js')+'\n'+read('ui/harness-bridge.js')+'\n  /* generation bridge:end */\n  aiBuild();\n');
 // Restore generated-file controls beside their saved AI messages.
 html=html.replace('content: String(m.x) });',String.raw`content: String(m.x)+((m.files||[]).length?"\nLocal file references: "+JSON.stringify(m.files):"") });`);
 html=html.replace('x: m.x.slice(0, 6000), ts: +m.ts || 0','x: m.x, ts: +m.ts || 0, files:Array.isArray(m.files)?m.files:[]');
@@ -38,7 +38,7 @@ if(!html.includes('malformed_tool_call'))html=html.replace('var msg = (j && j.ch
 // Upload promises resolve only when an actual chat receipt exists.
 const start=html.indexOf('  function sendFile(f) {'),end=html.indexOf('  function fileUploadNtfy(',start);
 if(start>=0&&end>=0&&!html.slice(start,end).includes('return new Promise')){let code=html.slice(start,end);code=code.replace('if ((state !== "live" && state !== "relay") || !f) return;','if ((state !== "live" && state !== "relay") || !f) return Promise.reject(Error("Connect to Chat before sending files."));\n    return new Promise(function(resolve,reject){');code=code.replace('      return;\n    }','      reject(Error("File exceeds the upload size limit."));return;\n    }');code=code.replace('if (!got) return;','if (!got) {reject(Error("Upload was cancelled."));return;}');code=code.replace('routeOwn(entry);','routeOwn(entry);resolve(entry);');code=code.replace('      if (u.btn) u.btn.remove();\n    });\n  }','      if (u.btn) u.btn.remove();reject(Error(String(err||"Upload failed")));\n    });\n    });\n  }');html=html.slice(0,start)+code+html.slice(end);}
-html=html.replace(/<style id="generation-design">[\s\S]*?<\/style>\s*/,'').replace('</head>',()=>'<style id="generation-design">\n'+read('ui/generation.css')+'\n'+read('ui/ai-workspace.css')+'\n</style>\n</head>');
+html=html.replace(/<style id="generation-design">[\s\S]*?<\/style>\s*/,'').replace('</head>',()=>'<style id="generation-design">\n'+read('ui/generation.css')+'\n'+read('ui/ai-workspace.css')+'\n'+read('ui/harness.css')+'\n</style>\n</head>');
 // Old unload beacons had neither delivery acknowledgement nor conflict protection.
 html=html.replace('if (ACCT.name && ACCT.dirty) {\n        dropOverflowSync();','if (false) {\n        dropOverflowSync();');
 html=html.replace('if (cloud && (cloud.rev || 0) > localRev)', 'if (cloud && cloud.name === ACCT.name)');

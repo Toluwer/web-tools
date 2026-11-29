@@ -1,5 +1,7 @@
 # Webtool interface
 
+See [AI execution harness](HARNESS.md) for the coding workspace, tool contracts, browser execution, optional local shell, API protocol, persistence and verification.
+
 The presentation layer is authored here and embedded into the standalone HTML files. There are no additional stylesheet or script requests at runtime.
 
 - `webtool.css`: application shell, workspaces, chat, AI, dialogs, previews, and responsive layouts.
