@@ -14,9 +14,15 @@ fs.mkdirSync(output,{recursive:true});
   await page.goto(base+'/WebTool.html');
   await page.locator('.tool-card').first().waitFor();
   assert.equal(await page.locator('.tool-card').count(),9);
+  assert.equal(await page.locator('.tool-group').count(),4);
+  assert.equal(await page.locator('#workspaceSidebar #dock').count(),1);
+  assert.equal(await page.locator('.sidebar-workspace').count(),0);
+  assert.equal(await page.locator('#dock .dock-item').count(),10);
+  assert.equal(await page.locator('#choiceHome').getAttribute('aria-current'),'page');
   await page.screenshot({path:path.join(output,'home-desktop.png')});
   await page.locator('#homeSearch').fill('movie');
   assert.equal(await page.locator('.tool-card:visible').count(),1);
+  assert.equal(await page.locator('.tool-group:visible').count(),1);
   await page.locator('#homeSearch').fill('no-such-tool');
   assert.equal(await page.locator('#homeNoResults').isVisible(),true);
   await page.locator('#homeSearch').fill('');
@@ -44,6 +50,7 @@ fs.mkdirSync(output,{recursive:true});
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   for(const width of [390,768]){
     await page.setViewportSize({width,height:844});
+    await page.locator(width<=640?'body > #dock':'#workspaceSidebar #dock').waitFor();
     for(const [id,name] of [['choiceHome','home'],['choiceTest','tester'],['choiceChecker','checker'],['choiceMovies','movies'],['choiceBrook','school'],['choiceBeam','chat']]){
       await page.locator('#'+id).click();
       await page.screenshot({path:path.join(output,name+'-'+width+'.png')});

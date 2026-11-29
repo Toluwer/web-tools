@@ -11,7 +11,7 @@ let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
 const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
-html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#131313">');
+html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
 if(!html.includes('id="workspace"')) {
   const brand='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 17 6-13 6 13 5-17"/><path d="M13 7h6"/></svg>';
@@ -50,7 +50,7 @@ if(!html.includes('id="workspace"')) {
     if(window.wtShellSync)window.wtShellSync(name);
   }
 \n`+html.slice(navEnd);
-  html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#131313")');
+  html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#000000")');
   html=html.replace('</html>',`<dialog class="command-dialog" id="toolFinder" aria-label="Find a tool"><div class="command-head"><input type="search" id="finderInput" placeholder="Find a tool…" aria-label="Search tools" autocomplete="off"><button type="button" id="finderClose" aria-label="Close tool finder">Esc</button></div><div class="command-list" id="finderList"></div></dialog>\n</body>\n</html>`);
 }
 const shell='<!-- webtool-shell:start -->\n<script>\n'+read('ui/shell.js')+'\n</script>\n<!-- webtool-shell:end -->';
