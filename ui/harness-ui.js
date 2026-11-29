@@ -8,15 +8,20 @@
   function dialog(title) { document.querySelector('.harness-dialog')?.close(); const d = n('dialog', 'harness-dialog'), head = n('header'); d.setAttribute('aria-label',title); head.append(n('h2', '', title), button('Close', () => d.close())); d.append(head); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d; }
   function plan(steps) {
     if (!planBox) return; planBox.replaceChildren(); planBox.hidden = !steps.length;
-    const list = n('ol'); for (const s of steps) { const li = n('li', 'plan-' + s.status); li.append(n('span', '', s.status === 'completed' ? '✓' : s.status === 'in_progress' ? '→' : '○'), n('span', '', s.text)); list.append(li); } planBox.append(list);
+    const list = n('ol'); for (const s of steps) { const li = n('li', 'plan-' + s.status); li.append(n('span', '', s.status === 'completed' ? '✓' : s.status === 'in_progress' ? '→' : '—'), n('span', '', s.text)); list.append(li); } planBox.append(list);
   }
   async function refresh() {
-    if (!options) return; const version = ++refreshVersion, runs = await WTAgent.list(); if (version !== refreshVersion) return;
-    const active = runs.find(r => r.id === WTAgent.current());
-    if (active) { plan(active.plan || []); status.textContent = active.state.replaceAll('-', ' ') + ' · ' + active.calls + ' steps' + (active.usage?.output ? ' · ' + active.usage.output.toLocaleString() + ' output tokens' : ''); }
-    const id = await options.workspace(), p = await WTWorkspace.get(id); projectButton.textContent = p.title;
+    if (!options) return;
+    const version = ++refreshVersion;
+    const conversationId = WTConversation.active();
+    const [runs, project, threads] = await Promise.all([WTAgent.list(), options.workspace().then(WTWorkspace.get), WTConversation.list()]);
+    if (version !== refreshVersion || conversationId !== WTConversation.active()) return;
+    const active = runs.find(r => r.conversationId === conversationId);
+    plan(active?.plan || []);
+    status.textContent = active ? active.state.replaceAll('-', ' ') + ' · ' + active.calls + ' steps' + (active.usage?.output ? ' · ' + active.usage.output.toLocaleString() + ' output tokens' : '') : 'Ready';
+    projectButton.textContent = project.title;
     const list = document.getElementById('aiConversations'); if (!list) return;
-    list.replaceChildren(); const threads = await WTConversation.list();
+    list.replaceChildren();
     for (const t of threads.slice(0, 30)) {const b = button(t.title, () => switchChat(t.id), 'ai-thread' + (t.id === WTConversation.active() ? ' selected' : '')); b.title = t.title; b.disabled = WTAgent.active(); list.append(b);}
   }
   async function switchChat(id) { await options.switchChat(id); await refresh(); }
@@ -57,7 +62,7 @@
   async function preview(id,path){const p=await WTWorkspace.get(id),file=p.files[path];if(!file||!path.endsWith('.html'))throw Error('Open a saved HTML file first.');const d=dialog('HTML preview'),frame=n('iframe','harness-preview');frame.sandbox='';frame.title='Static project preview';const doc=new DOMParser().parseFromString(file.content,'text/html');for(const link of doc.querySelectorAll('link[rel=stylesheet]')){try{const name=WTWorkspace.path(path.split('/').slice(0,-1).concat(link.getAttribute('href')).join('/'));if(p.files[name]){const style=doc.createElement('style');style.textContent=p.files[name].content;link.replaceWith(style);}}catch{}}const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'";doc.head.prepend(csp);frame.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;d.append(n('p','harness-muted','Static preview. Scripts, forms, navigation and external resources are disabled.'),frame);}
   async function runs() {
     const d=dialog('Saved runs');
-    for(const r of await WTAgent.list()){const item=n('section','harness-run'),heading=n('div','harness-toolbar');heading.append(n('strong','',r.prompt.replace(/^CONTEXT:[^\n]*\n/,'').slice(0,140)),n('span','harness-muted',r.state+' · '+r.calls+' steps'));item.append(heading);if(r.error)item.append(n('p','harness-error',r.error));const actions=n('div','harness-toolbar');actions.append(button('Inspect trace',async()=>{const full=await WTAgent.load(r.id),trace=n('pre','harness-trace',JSON.stringify({plan:full.plan,usage:full.usage,steps:full.events,pending:full.pending},null,2));item.querySelector('.harness-trace')?.remove();item.append(trace);}),button('Export trace',async()=>{const full=await WTAgent.load(r.id);download(new Blob([JSON.stringify(full,null,2)],{type:'application/json'}),'run-'+r.id+'.json');}));if(r.state!=='complete')actions.append(button('Resume',async()=>{if(WTAgent.active())throw Error('Stop the active run first.');if(r.conversationId)await switchChat(r.conversationId);d.close();window.WTResumeRun(r.id);}));item.append(actions);d.append(item);}if(!d.querySelector('.harness-run'))d.append(n('p','','Your task runs will appear here.'));
+    for(const r of await WTAgent.list()){const item=n('section','harness-run'),heading=n('div','harness-toolbar');heading.append(n('strong','',r.prompt.replace(/^CONTEXT:[^\n]*\n/,'').slice(0,140)),n('span','harness-muted',r.state+' · '+r.calls+' steps'));item.append(heading);if(r.error)item.append(n('p','harness-error',r.error));const actions=n('div','harness-toolbar');actions.append(button('Inspect trace',async()=>{const full=await WTAgent.load(r.id),trace=n('pre','harness-trace',JSON.stringify({plan:full.plan,usage:full.usage,steps:full.events,pending:full.pending},null,2));item.querySelector('.harness-trace')?.remove();item.append(trace);}),button('Export trace',async()=>{const full=await WTAgent.load(r.id);download(new Blob([JSON.stringify(full,null,2)],{type:'application/json'}),'run-'+r.id+'.json');}));if(r.state!=='complete')actions.append(button('Resume',async()=>{if(WTAgent.active())throw Error('Stop the active run first.');d.close();await window.WTResumeRun(r.id);}));item.append(actions);d.append(item);}if(!d.querySelector('.harness-run'))d.append(n('p','','Your task runs will appear here.'));
   }
   function settings() {
     const d=dialog('Run settings');

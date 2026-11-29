@@ -50,7 +50,7 @@
   async function request({url, key, model, messages, tools, jsonProtocol, plain, note, signal, stream = true, effort = 'high'}) {
     if (!/^https?:\/\//i.test(url)) throw Error('The API endpoint must be an http:// or https:// URL.');
     const endpoint = new URL(url); if (endpoint.username || endpoint.password) throw Error('Put API credentials in the key field, not the endpoint URL.');
-    const cacheKey = url + '|' + model, caps = capabilities.get(cacheKey) || {reasoning: true, tools: !jsonProtocol, stream: stream && !jsonProtocol};
+    const cacheKey = url + '|' + model, caps = capabilities.get(cacheKey) || {reasoning: true, tools: !jsonProtocol, stream: !jsonProtocol};
     for (let attempt = 0; attempt < 7; attempt++) {
       signal?.throwIfAborted();
       const ctl = new AbortController(), abort = () => ctl.abort(signal?.reason); signal?.addEventListener('abort', abort, {once: true});
@@ -60,14 +60,14 @@
         const body = {model, messages: caps.tools ? messages : plain(messages), max_tokens: 16384};
         if (caps.tools) { body.tools = tools; body.tool_choice = 'auto'; }
         if (caps.reasoning && !jsonProtocol) body.reasoning_effort = effort;
-        if (caps.stream) body.stream = true;
+        if (stream && caps.stream) body.stream = true;
         const headers = {'Content-Type': 'application/json'}; if (key) headers.Authorization = 'Bearer ' + key;
         const response = await fetch(url, {method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal});
         if (!response.ok) {
           const raw = (await response.text()).slice(0, 3000); let error; try { error = JSON.parse(raw).error?.message; } catch {}
           if (response.status === 400) {
             if (caps.reasoning) { caps.reasoning = false; continue; }
-            if (caps.stream && /stream/i.test(raw)) { caps.stream = false; continue; }
+            if (body.stream && /stream/i.test(raw)) { caps.stream = false; continue; }
             if (caps.tools && /tool|function|signature/i.test(raw)) { caps.tools = false; continue; }
           }
           if ([429, 502, 503, 504].includes(response.status) && attempt < 6) {

@@ -51,10 +51,14 @@
           const entries = data.paths?.length ? data.paths : Object.keys(files).filter(p => /(?:^|\/)[^/]+(?:\.test|\.spec)\.js$/.test(p));
           if (!entries.length) throw Error('No test files found. Add a .test.js or .spec.js file using test(name, fn) and assert.');
           for (const entry of entries) { try { requireFile(entry); } catch (e) { tests.push({name: entry + ' (load)', ok: false, error: e.message, stack: e.stack}); } }
-          for (const c of cases) { const started = performance.now(); try { await c.fn(); tests.push({name: c.name, ok: true, milliseconds: performance.now() - started}); } catch (e) { tests.push({name: c.name, ok: false, error: e.message, stack: e.stack}); } }
-          if (!tests.length) throw Error('No tests registered. Use test(name, fn).');
         } else if (data.entry) value = await requireFile(data.entry);
         else value = await new (Object.getPrototypeOf(async function () {}).constructor)('require', 'console', 'fs', 'test', 'assert', data.code)(requireFile, console, fs, test, assert);
+        for (const c of cases) {
+          const started = performance.now();
+          try { await c.fn(); tests.push({name: c.name, ok: true, milliseconds: performance.now() - started}); }
+          catch (e) { tests.push({name: c.name, ok: false, error: e.message, stack: e.stack}); }
+        }
+        if (data.mode === 'tests' && !tests.length) throw Error('No tests registered. Use test(name, fn).');
         send({ok: tests.every(t => t.ok), exitCode: tests.every(t => t.ok) ? 0 : 1, logs, tests, value: text(value)?.slice(0, 16000) ?? null, writes: data.mode === 'tests' ? {} : writes});
       } catch (e) { send({ok: false, exitCode: 1, error: e.message, stack: String(e.stack || '').slice(0, 6000), logs, tests, writes: {}}); }
     };
@@ -91,7 +95,10 @@
     }
     delete result.writes;
     result.revision = revision; result.milliseconds = Math.round(performance.now() - started);
-    result.verification = await WTWorkspace.verify(id, revision, result); return result;
+    if (mode === 'tests' || ((entry || result.tests?.length) && !result.changed?.length)) {
+      result.verification = await WTWorkspace.verify(id, revision, result);
+    }
+    return result;
   }
   window.WTCodeRuntime = {execute};
 })();

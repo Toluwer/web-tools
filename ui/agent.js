@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   let controller = null, current = null, database;
-  const READ_ONLY = /^(?:read_|list_|search_|office_api$|time_now$|app_info$|calculate$|workspace_(?:read|files|search|diff|list)$|command_status$|update_plan$)/;
+  const READ_ONLY = /^(?:read_|list_|search_|office_api$|time_now$|app_info$|calculate$|workspace_(?:read|files|search|diff|list|select)$|command_status$|update_plan$)/;
   const REPLAYABLE = new Set(['workspace_write', 'workspace_patch', 'workspace_delete', 'workspace_restore']);
   const defaults = {maxSteps: 80, maxTokens: 160000, maxMinutes: 20, contextCharacters: 160000};
   function db() {
@@ -70,6 +70,19 @@
   function sleep(ms, signal) {
     return new Promise((resolve, reject) => { signal?.throwIfAborted(); const abort = () => { clearTimeout(timer); reject(new DOMException('Stopped', 'AbortError')); }; const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, ms); signal?.addEventListener('abort', abort, {once: true}); });
   }
+  async function completionIssue(r) {
+    if (r.needsOffice && !r.outputSeen) return 'Finalize the requested Office file first.';
+    if (r.plan.some(step => step.status !== 'completed')) return 'Complete the plan, or use finish_task to record what is blocked.';
+    if (window.WTLocalRuntime?.pending(r.id)) return 'Local commands are still running. Use command_status to collect their results.';
+    for (const id of r.changedWorkspaces) {
+      const project = await WTWorkspace.get(id);
+      if (!project.verification?.ok || project.verification.revision !== project.revision) {
+        const label = JSON.stringify(project.title) + ' (' + id + ')';
+        return 'Verify the current revision of ' + label + ' with project tests or a project entry point. If verification is unavailable, use finish_task to record the blocker.';
+      }
+    }
+    return '';
+  }
   async function run(prompt, prior, note, deps, resumeId) {
     if (controller) throw Error('Another AI run is active. Stop it or wait for it to finish.');
     const ctl = new AbortController(); controller = ctl; const signal = ctl.signal;
@@ -78,15 +91,19 @@
       try {
         r = resumeId ? await load(resumeId) : {id: crypto.randomUUID(), created: Date.now(), prompt, calls: 0, messages: [{role: 'system', content: deps.system()}, ...(prior || []), {role: 'user', content: prompt}], state: 'running', events: [], plan: [], usage: {input: 0, output: 0, requests: 0}};
         if (!r) throw Error('Saved run not found.');
+        if (resumeId && r.conversationId && deps.conversationId && r.conversationId !== deps.conversationId) throw Error('Open the original conversation before resuming this run.');
         current = r; r.events ||= []; r.plan ||= []; r.usage ||= {input: 0, output: 0, requests: 0}; r.seedLength ||= r.messages.length;
+        r.changedWorkspaces ||= r.workspaceMutated && r.workspaceId ? [r.workspaceId] : [];
         r.workspaceId ||= deps.workspaceId; r.conversationId ||= deps.conversationId;
         r.needsOffice = /(?:create|make|generate|build|revise)\b/i.test(r.prompt) && /\b(?:docx|pptx|presentation|document|deck)\b/i.test(r.prompt);
         if (resumeId) {
           if (r.state === 'complete') return {text: r.answer, calls: r.calls, runId: r.id};
-          r.messages[0] = {role: 'system', content: deps.system()};
           delete r.finished; r.incomplete = 0; r.failedSteps = 0; r.repeats = 0;
         }
-        if (r.workspaceId && window.WTWorkspace) r.messages[0].content += await WTWorkspace.context(r.workspaceId);
+        async function refreshSystem() {
+          r.messages[0] = {role: 'system', content: deps.system()};
+          if (r.workspaceId && window.WTWorkspace) r.messages[0].content += await WTWorkspace.context(r.workspaceId);
+        }
         r.state = 'running'; delete r.error;
         const budget = {...defaults};
         for (const [key, value] of Object.entries(deps.budget || {})) if (Object.hasOwn(defaults, key) && Number.isFinite(Number(value)) && Number(value) > 0) budget[key] = Number(value);
@@ -130,8 +147,14 @@
             }
             if (c.name === 'create_build' && result?.id) r.buildId = result.id;
             if (result?._office) r.outputSeen = true;
-            if (result?._workspaceId) r.workspaceId = result._workspaceId;
-            if (!result?.error && (/^workspace_(?:write|patch|delete|restore)$/.test(c.name) || result?.changed?.length)) {r.workspaceMutated = true; delete r.finished;}
+            if (result?._workspaceId) {
+              r.workspaceId = result._workspaceId;
+              deps.onWorkspace?.(r.workspaceId);
+            }
+            if (r.workspaceId && (result?.changed?.length || (!result?.error && c.name === 'workspace_restore'))) {
+              if (!r.changedWorkspaces.includes(r.workspaceId)) r.changedWorkspaces.push(r.workspaceId);
+              delete r.finished;
+            }
             const receipt = serialize(result), failed = !!(result?.error || result?.ok === false);
             c.status = 'done'; c.receipt = receipt;
             r.events.push({id: c.id, name: c.name, args: c.args, status: failed ? 'failed' : 'done', receipt, at: Date.now()});
@@ -152,7 +175,7 @@
           await executePending(); await checkpoint();
           if (r.usage.input + r.usage.output - startTokens >= budget.maxTokens || Date.now() - started > budget.maxMinutes * 60000) throw Error('Run budget reached. Resume to continue with a fresh budget.');
           let out;
-          try { out = await deps.ask(context(r, budget.contextCharacters), note, signal); retries = 0; }
+          try { await refreshSystem(); out = await deps.ask(context(r, budget.contextCharacters), note, signal); retries = 0; }
           catch (e) {
             if (signal.aborted) throw e;
             if (++retries > 2 || !/network|fetch|timeout|timed out|502|503|504/i.test(e.message)) throw e;
@@ -175,21 +198,16 @@
             }
           }
           if (!calls.length) {
+            const answer = typeof json?.reply === 'string' ? json.reply : raw;
             let issue = '';
-            if (!raw.trim()) issue = 'An empty reply cannot complete the request.';
+            if (!answer.trim()) issue = 'An empty reply cannot complete the request.';
             else if (/(?:"tool"\s*:|"tool_calls"\s*:|"args"\s*:)/.test(raw) && !json?.reply) issue = 'Return a complete valid tool call; incomplete tool data is not a final answer.';
-            else if (r.needsOffice && !r.outputSeen) issue = 'The requested Office file is not finalized. Continue create_build, write_build_file, run_build, inspect_build and finalize_build.';
-            else if (r.plan.some(s => s.status !== 'completed')) issue = 'Update the plan to reflect completed work, or call finish_task with status blocked and explain what remains.';
-            else if (window.WTLocalRuntime?.pending(r.id)) issue = 'Local commands are still running. Use command_status to retrieve the result and synchronize files before finishing.';
-            if (!issue && r.workspaceMutated && r.workspaceId && window.WTWorkspace) {
-              const p = await WTWorkspace.get(r.workspaceId);
-              if (!r.finished && (!p.verification?.ok || p.verification.revision !== p.revision)) issue = 'The current workspace revision has no successful execution/test check. Run run_tests or execute_javascript, fix failures, then answer. If execution cannot verify this language, call finish_task with status blocked and state the limitation.';
-            }
-            if (issue && !r.finished) {
+            else if (r.finished !== 'blocked') issue = await completionIssue(r);
+            if (issue) {
               r.incomplete = (r.incomplete || 0) + 1; if (r.incomplete > 3) throw Error(issue);
               r.messages.push({role: 'user', content: issue}); continue;
             }
-            r.state = r.finished === 'blocked' ? 'blocked' : 'complete'; r.answer = json?.reply || raw; await save(r);
+            r.state = r.finished === 'blocked' ? 'blocked' : 'complete'; r.answer = answer; await save(r);
             return {text: r.answer, calls: r.calls, runId: r.id, usage: r.usage};
           }
           malformed = 0;
@@ -201,8 +219,11 @@
           r.pending = {id: crypto.randomUUID(), native, calls}; await checkpoint();
         }
       } catch (e) {
-        if (r) { r.state = signal.aborted || /budget reached/i.test(e.message) ? 'paused' : 'needs-attention'; r.error = e.message; await save(r); }
-        throw Error((signal.aborted ? 'Stopped.' : e.message) + (r ? ' Progress is saved. Open Runs to review or resume.' : ''));
+        const resumable = r && r === current;
+        if (resumable) { r.state = signal.aborted || /budget reached/i.test(e.message) ? 'paused' : 'needs-attention'; r.error = e.message; await save(r); }
+        const error = Error((signal.aborted ? 'Stopped.' : e.message) + (resumable ? ' Progress is saved. Open Runs to review or resume.' : ''));
+        if (resumable) error.runId = r.id;
+        throw error;
       }
     };
     try {
@@ -214,10 +235,8 @@
     if (!current || !controller) throw Error('No active run.');
     if (!['completed','blocked'].includes(status) || !text?.trim()) throw Error('Describe the result and verification or the blocker.');
     if (status === 'completed') {
-      if (window.WTLocalRuntime?.pending(current.id)) throw Error('Wait for running local commands before finishing.');
-      if (current.plan.some(s => s.status !== 'completed')) throw Error('Complete the plan before finishing.');
-      if (current.needsOffice && !current.outputSeen) throw Error('Finalize the requested Office output first.');
-      if (current.workspaceMutated && current.workspaceId) {const p = await WTWorkspace.get(current.workspaceId); if (!p.verification?.ok || p.verification.revision !== p.revision) throw Error('Verify the current source revision before marking it completed.');}
+      const issue = await completionIssue(current);
+      if (issue) throw Error(issue);
     }
     current.finished = status; return {status, summary: text};
   }

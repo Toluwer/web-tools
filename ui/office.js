@@ -44,11 +44,49 @@
   }
   if(refreshProjects)window.dispatchEvent(new Event('wt:builds'));
  }
+ let lastMatch;
+ function findInFile(term, backwards){
+  const frames=[...canvas.querySelectorAll('iframe')];
+  const roots=frames.length?frames.map(frame=>frame.contentDocument?.body).filter(Boolean):[canvas];
+  const query=new RegExp(Array.from(term,c=>'|\\{}()[]^$+*?.'.includes(c)?'\\'+c:c).join(''),'giu');
+  const matches=[];
+  for(const root of roots)for(const block of root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, svg text, pre.office-text')){
+   const walker=block.ownerDocument.createTreeWalker(block,NodeFilter.SHOW_TEXT),parts=[];
+   let text='';
+   while(walker.nextNode()){
+    const part=walker.currentNode;
+    if(part.length){parts.push({node:part,start:text.length,end:text.length+part.length});text+=part.data;}
+   }
+   for(const hit of text.matchAll(query)){
+    const end=hit.index+hit[0].length;
+    const first=parts.find(part=>hit.index<part.end),last=parts.find(part=>end<=part.end);
+    matches.push({block,first,last,start:hit.index,end});
+   }
+  }
+  if(!matches.length){
+   lastMatch?.block.ownerDocument.getSelection()?.removeAllRanges();
+   lastMatch=null;
+   if(current?.kind==='pdf'){
+    try{return !!frames[0]?.contentWindow.find(term,false,backwards,true,false,false,false);}catch{}
+   }
+   return false;
+  }
+  const previous=lastMatch?.term===term?matches.findIndex(match=>match.block===lastMatch.block&&match.start===lastMatch.start):-1;
+  const index=previous<0?(backwards?matches.length-1:0):(previous+(backwards?-1:1)+matches.length)%matches.length;
+  const {block,first,last,start,end}=matches[index];
+  const doc=block.ownerDocument,range=doc.createRange(),selection=doc.getSelection();
+  range.setStart(first.node,start-first.start);range.setEnd(last.node,end-last.start);
+  if(lastMatch&&lastMatch.block.ownerDocument!==doc)lastMatch.block.ownerDocument.getSelection()?.removeAllRanges();
+  selection?.removeAllRanges();selection?.addRange(range);
+  block.scrollIntoView({block:'center'});
+  lastMatch={term,block,start};
+  return true;
+ }
  function showLibrary(){openController?.abort();openToken++;viewer.hidden=true;list.hidden=false;libraryHeader.hidden=false;notify('');renderList();fileSearch.focus({preventScroll:true});}
  function setZoom(value,manual=true){if(manual)autoFit=false;zoom=Math.max(.15,Math.min(3,value));zoomLabel.textContent=Math.round(zoom*100)+'%';if(current?.kind==='docx'){const body=canvas.querySelector('iframe')?.contentDocument?.body;if(body)body.style.zoom=String(zoom);}else canvas.querySelectorAll('.office-slide').forEach(s=>s.style.width=(960*zoom)+'px');}
  function fit(){autoFit=true;setZoom(Math.min(1,Math.max(.15,(canvas.clientWidth-48)/(current?.kind==='docx'?(Math.max(1,...[...canvas.querySelector('iframe')?.contentDocument?.querySelectorAll('section.office-docx')||[]].map(s=>parseFloat(getComputedStyle(s).width)))+64):960))),false);}
  async function open(id){
-  const record=records.get(id);if(!record)return;openController?.abort();openController=new AbortController();const signal=openController.signal,token=++openToken;current=record;autoFit=true;window.showView('documents');list.hidden=true;libraryHeader.hidden=true;viewer.hidden=false;title.textContent=record.name;
+  const record=records.get(id);if(!record)return;lastMatch=null;openController?.abort();openController=new AbortController();const signal=openController.signal,token=++openToken;current=record;autoFit=true;window.showView('documents');list.hidden=true;libraryHeader.hidden=true;viewer.hidden=false;title.textContent=record.name;
   for(const frame of canvas.querySelectorAll('iframe[data-object-url]'))URL.revokeObjectURL(frame.dataset.objectUrl);
   const surface=node('div','office-render-surface'),nav=node('div','office-render-surface');canvas.replaceChildren(surface);outline.replaceChildren(nav);canvas.setAttribute('aria-busy','true');notify('Opening '+record.name+'…');
   try{await renderRecord(record,surface,nav,signal);if(token!==openToken)return;fit();notify([record.storageError,...(record.warnings||[])].filter(Boolean).join(' '));}
@@ -83,7 +121,7 @@
   const input=node('input');input.type='file';input.multiple=true;input.accept='.docx,.pptx,.pdf,.txt,.md';input.hidden=true;input.addEventListener('change',async()=>{for(const file of input.files){if(file.size>80*1024*1024){notify(file.name+' is larger than the 80 MB preview limit.');continue;}const r=await add(file,file.name);await open(r.id);}input.value='';});
   const createActions=node('div','office-create-actions');createActions.append(button('New document',null,async()=>{const r=await createDocument({title:'Untitled document',blocks:[{type:'heading',text:'Untitled document',level:1},{type:'paragraph',text:'Start writing here.'}]});WTOfficeEditor.open(r._office.id);}),button('New slides',null,async()=>{const r=await createPresentation({title:'Untitled presentation',slides:[{elements:[{type:'text',text:'Untitled presentation',x:.7,y:1,w:12,h:1.2,fontSize:38,bold:true}]}]});WTOfficeEditor.open(r._office.id);}),button('Open file','upload',()=>input.click(),'primary-button'),button('Create with AI','ai',()=>window.__wtAi.open()),input);head.append(createActions);root.appendChild(head);
   const status=node('div','office-status');status.setAttribute('role','status');status.hidden=true;root.appendChild(status);list=node('div','office-library');const tools=node('div','office-library-tools');fileSearch=node('input','office-file-search');fileSearch.type='search';fileSearch.placeholder='Search files';fileSearch.setAttribute('aria-label','Search files');fileFilter=node('select','office-file-filter');fileFilter.setAttribute('aria-label','File type');for(const [value,label] of [['all','All files'],['docx','Documents'],['pptx','Presentations'],['other','Other files']]){const opt=node('option','',label);opt.value=value;fileFilter.append(opt);}fileCount=node('span','office-file-count');fileCount.setAttribute('role','status');fileSearch.addEventListener('input',()=>renderList(false));fileFilter.addEventListener('change',()=>renderList(false));tools.append(fileSearch,fileFilter,fileCount);fileRows=node('section','office-file-list');fileRows.setAttribute('aria-label','Files');list.append(tools,fileRows);root.appendChild(list);viewer=node('div','office-viewer');viewer.hidden=true;
-  const toolbar=node('div','office-toolbar');title=node('strong','office-title');zoomLabel=node('span','office-zoom','100%');const find=node('input','office-find');find.type='search';find.placeholder='Find in file';find.setAttribute('aria-label','Find in file');find.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const term=find.value.trim();if(!term)return;let found=false;for(const frame of canvas.querySelectorAll('iframe')){try{if(frame.contentWindow.find(term,false,e.shiftKey,true,false,false,false)){found=true;break;}}catch{}}notify(found?'':'No matches for “'+term+'”.');});const identity=node('div','office-viewer-identity'),editing=node('div','office-toolbar-group'),navigation=node('div','office-toolbar-group'),output=node('div','office-toolbar-group'),controls=node('div','office-viewer-controls');identity.append(button('Files','documents',showLibrary),title);editing.setAttribute('role','group');editing.setAttribute('aria-label','Editing');navigation.setAttribute('role','group');navigation.setAttribute('aria-label','View controls');output.setAttribute('role','group');output.setAttribute('aria-label','Output actions');editing.append(button('Edit',null,()=>{if(!current?.model)throw Error('This imported file has no editable source model. Ask AI to build an editable version from its contents.');current.model.native?WTBuildUI.edit(current.model.buildId):WTOfficeEditor.open(current.id);}),button('Revise with AI','ai',()=>askRevise(current.id)),button('Versions',null,()=>showVersions(current.id)));navigation.append(find,button('−',null,()=>setZoom(zoom-.1)),zoomLabel,button('+',null,()=>setZoom(zoom+.1)),button('Fit',null,fit));output.append(button('Download','download',()=>current&&save(current.blob,current.name)),button('Present',null,present),button('Print',null,printCurrent));controls.append(editing,navigation,output);toolbar.append(identity,controls);
+  const toolbar=node('div','office-toolbar');title=node('strong','office-title');zoomLabel=node('span','office-zoom','100%');const find=node('input','office-find');find.type='search';find.placeholder='Find in file';find.setAttribute('aria-label','Find in file');find.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const term=find.value.trim();if(!term)return;const found=findInFile(term,e.shiftKey);notify(found?'':'No matches for “'+term+'”.');});const identity=node('div','office-viewer-identity'),editing=node('div','office-toolbar-group'),navigation=node('div','office-toolbar-group'),output=node('div','office-toolbar-group'),controls=node('div','office-viewer-controls');identity.append(button('Files','documents',showLibrary),title);editing.setAttribute('role','group');editing.setAttribute('aria-label','Editing');navigation.setAttribute('role','group');navigation.setAttribute('aria-label','View controls');output.setAttribute('role','group');output.setAttribute('aria-label','Output actions');editing.append(button('Edit',null,()=>{if(!current?.model)throw Error('This imported file has no editable source model. Ask AI to build an editable version from its contents.');current.model.native?WTBuildUI.edit(current.model.buildId):WTOfficeEditor.open(current.id);}),button('Revise with AI','ai',()=>askRevise(current.id)),button('Versions',null,()=>showVersions(current.id)));navigation.append(find,button('−',null,()=>setZoom(zoom-.1)),zoomLabel,button('+',null,()=>setZoom(zoom+.1)),button('Fit',null,fit));output.append(button('Download','download',()=>current&&save(current.blob,current.name)),button('Present',null,present),button('Print',null,printCurrent));controls.append(editing,navigation,output);toolbar.append(identity,controls);
   const body=node('div','office-viewer-body');outline=node('nav','office-outline');outline.setAttribute('aria-label','Document outline');canvas=node('div','office-canvas');canvas.tabIndex=0;body.append(outline,canvas);viewer.append(toolbar,body);root.appendChild(viewer);document.getElementById('workspace').appendChild(root);new ResizeObserver(()=>{if(current&&autoFit)requestAnimationFrame(fit);}).observe(canvas);document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==canvas){canvas.classList.remove('presenting');fit();}});document.addEventListener('keydown',e=>{if(document.fullscreenElement===canvas&&current?.kind==='pptx'){if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();selectSlide(currentSlide+1);}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();selectSlide(currentSlide-1);}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&document.body.dataset.view==='documents'&&!viewer.hidden){e.preventDefault();find.focus();}});renderList();restore();
  }
  async function renderInto(body,m,blob){const r=await add(blob,m.n||'Document.docx');body.textContent='';const box=node('div','office-inline-preview');const controls=node('div','office-inline-controls');controls.append(button('Open in Documents','documents',()=>open(r.id)));const nav=node('nav','office-outline');const target=node('div','office-canvas');box.append(controls,target);body.appendChild(box);try{await renderRecord(r,target,nav);}catch(e){target.textContent='Could not preview: '+e.message;}}

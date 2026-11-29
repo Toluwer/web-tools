@@ -6,7 +6,7 @@ The assistant runs a model → tool → observation loop. A tool call executes c
 
 Open **AI assistant** and describe the result you want. The project button above the transcript opens saved files. Import a text folder there to work on existing code. The assistant can read and search files, make version-checked edits, execute JavaScript, run tests, fix failures and export the project as a ZIP.
 
-**Runs** opens the execution history. Inspect a trace to see the actual requests and results. Resume continues an interrupted run, including remaining calls in a partially completed batch. Each resume starts a new session budget. **Run settings** controls step, reported-token and time limits. Limits are checked between operations; a response can exceed the remaining token allowance. These limits are not a provider billing cap.
+**Runs** opens the execution history. Inspect a trace to see the actual requests and results. Resume reopens the saved conversation and coding workspace, then continues any remaining calls in the batch. Draft text and unsent attachments stay in the composer. Each resume starts a new session budget. **Run settings** controls step, reported-token and time limits. Limits are checked between operations; a response can exceed the remaining token allowance. These limits are not a provider billing cap.
 
 Conversations are saved separately. **New chat** retains the previous conversation. Switching conversations is disabled during active work. Code projects are independent of conversations, and the active project is shown above the transcript.
 
@@ -45,7 +45,7 @@ test('adds positive numbers', () => assert.equal(add(2, 3), 5));
 test('handles negative numbers', () => assert.equal(add(-2, 1), -1));
 ```
 
-Tests run against the saved revision. Test file writes are discarded. The result includes every test, elapsed time, logs, stack traces and an exit code. An edit invalidates the previous verification. A coding run cannot record `completed` without a successful execution or test check of its latest source revision. This verifies that checks ran; it cannot prove the model chose sufficient checks. The model can record `blocked` with an explanation when execution or a requirement is unavailable.
+Tests run against the saved revision. Test file writes are discarded. The result includes every test, elapsed time, logs, stack traces and an exit code. An edit invalidates the previous verification. Every project changed during a run needs a current verification receipt. Run the project tests, execute a saved entry point, or run inline assertions registered with `test()`. A plain calculation leaves verification unchanged. When browser execution writes files, verify the saved revision in a follow-up call. This verifies that checks ran; it cannot prove the model chose sufficient checks. The model can record `blocked` with an explanation when execution or a requirement is unavailable.
 
 Browser storage limits are explicit: 1 MB per text file, 12 MB per project, up to 50 edits in one atomic transaction, 20 source snapshots bounded to approximately 8 MB, 500 tests, 200 log entries and a 30-second maximum worker timeout. A stale version or ambiguous text replacement rejects the entire edit transaction. Snapshots and operation receipts are retained in bounded history. Download important work before clearing site data.
 

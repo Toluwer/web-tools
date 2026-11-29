@@ -43,6 +43,25 @@ fs.mkdirSync('artifacts/harness', {recursive: true});
       return {good, isolation, failed, timeout, cancelled, partial: !!(await WTWorkspace.get(id)).files['unsafe.txt']};
     }, storage.id);
     assert.equal(execution.good.ok, true); assert.equal(execution.good.tests.length, 2); assert.equal(execution.isolation.value, 'isolated'); assert.equal(execution.failed.ok, false); assert.equal(execution.partial, false); assert.equal(execution.timeout.exitCode, 124); assert.equal(execution.cancelled, true);
+    const receipt = await page.evaluate(async () => {
+      const {id} = await WTWorkspace.create({title: 'Verification fixture'});
+      const edits = [{path: 'main.js', content: 'module.exports = 42;', expectedVersion: 0}];
+      await WTWorkspace.patch({id, edits});
+      const calculation = await WTCodeRuntime.execute({id, code: 'return 1 + 1'});
+      const afterCalculation = (await WTWorkspace.get(id)).verification;
+      const failedCheck = await WTCodeRuntime.execute({id, code: "test('checks the project', () => assert.equal(require('./main'), 43));"});
+      const afterFailure = (await WTWorkspace.get(id)).verification;
+      await WTCodeRuntime.execute({id, entry: 'main.js'});
+      const afterEntry = (await WTWorkspace.get(id)).verification;
+      await WTCodeRuntime.execute({id, code: "fs.writeFile('generated.txt','source changed');test('runs an assertion', () => assert(true));"});
+      return {calculation, afterCalculation, failedCheck, afterFailure, afterEntry, afterWrite: (await WTWorkspace.get(id)).verification};
+    });
+    assert.equal(receipt.calculation.ok, true);
+    assert.equal(receipt.afterCalculation, null);
+    assert.equal(receipt.failedCheck.ok, false);
+    assert.equal(receipt.afterFailure.ok, false);
+    assert.equal(receipt.afterEntry.ok, true);
+    assert.equal(receipt.afterWrite, null);
     const repair = await page.evaluate(async () => {
       const p = await WTWorkspace.create({title: 'Repair fixture'}), id = p.id; let turn = 0, sawFailure = false;
       const calls = [
@@ -74,6 +93,37 @@ fs.mkdirSync('artifacts/harness', {recursive: true});
     assert.equal(budget.paused,'paused');assert.equal(budget.executions,2);
     const guard=await page.evaluate(async()=>{const p=await WTWorkspace.create({title:'Guard'});let turn=0;const replies=[{tcs:[{id:'g1',name:'workspace_write',args:{path:'a.py',content:'print(1)',expectedVersion:0}}]},{tcs:[{id:'g2',name:'finish_task',args:{status:'completed',summary:'Pretend checked'}}]},{tcs:[{id:'g3',name:'finish_task',args:{status:'blocked',summary:'Python execution is unavailable; source is saved.'}}]},{text:'Source saved. Python execution is unavailable.'}];const out=await WTAgent.run('Write Python.',[],null,{system:()=>'',workspaceId:p.id,ask:async()=>replies[turn++],tool:(name,args,c)=>WTHarnessTools.definitions[name].run({...args,id:c.workspaceId},c)});const run=await WTAgent.load(out.runId);return {state:run.state,guarded:run.events.some(e=>e.name==='finish_task'&&e.status==='failed')};});
     assert.equal(guard.state,'blocked');assert.equal(guard.guarded,true);
+    const multiple = await page.evaluate(async () => {
+      const first = await WTWorkspace.create({title: 'First project'});
+      const steps = [
+        ['workspace_write', {path:'main.js', content:'module.exports=1;', expectedVersion:0}],
+        ['workspace_create', {title:'Second project'}],
+        ['workspace_write', {path:'main.js', content:'module.exports=2;', expectedVersion:0}],
+        ['execute_javascript', {entry:'main.js'}],
+        ['finish_task', {status:'completed', summary:'Both projects verified'}],
+        ['workspace_select', {workspaceId:first.id}],
+        ['execute_javascript', {entry:'main.js'}],
+        ['finish_task', {status:'completed', summary:'Both saved entries ran successfully'}],
+      ];
+      let next = 0, switched = false;
+      const out = await WTAgent.run('Build two projects.', [], null, {
+        system: () => '',
+        workspaceId: first.id,
+        ask: async messages => {
+          if (next === 2) switched = messages[0].content.includes('Second project') && !messages[0].content.includes('First project');
+          const step = steps[next++];
+          return step ? {tcs:[{id:'multi-'+next, name:step[0], args:step[1]}]} : {text:'Verified both projects.'};
+        },
+        tool: (name,args,ctx) => WTHarnessTools.definitions[name].run({...args,id:ctx.workspaceId},ctx)
+      });
+      const run = await WTAgent.load(out.runId);
+      return {switched, run};
+    });
+    assert.equal(multiple.switched, true);
+    assert.equal(multiple.run.state, 'complete');
+    assert.equal(multiple.run.changedWorkspaces.length, 2);
+    assert.equal(multiple.run.events[4].status, 'failed');
+    assert.equal(multiple.run.events.at(-1).status, 'done');
     const protocol=await page.evaluate(async()=>{
       const original=window.fetch;const chunks=[{choices:[{delta:{role:'assistant',tool_calls:[{index:0,id:'signed',function:{name:'workspace_read',arguments:'{"pa'},extra_content:{google:{thought_signature:'opaque'}}}]}}]},{choices:[{delta:{tool_calls:[{index:0,function:{arguments:'th":"main.js"}'}}]},finish_reason:'tool_calls'}],usage:{prompt_tokens:14,completion_tokens:8}}];
       const payload=chunks.map(x=>'data: '+JSON.stringify(x)+'\r\n\r\n').join('')+'data: [DONE]\r\n\r\n';
@@ -83,6 +133,19 @@ fs.mkdirSync('artifacts/harness', {recursive: true});
       return {r,executions};
     });
     assert.equal(protocol.r.tcs[0].args.path,'main.js');assert.equal(protocol.r.message.tool_calls[0].extra_content.google.thought_signature,'opaque');assert.equal(protocol.r.usage.prompt_tokens,14);assert.equal(protocol.executions,0);
+    const streamSettings = await page.evaluate(async () => {
+      const original = window.fetch, flags = [];
+      window.fetch = async (url, options) => {
+        flags.push(JSON.parse(options.body).stream === true);
+        return Response.json({choices:[{message:{role:'assistant',content:'OK'}}]});
+      };
+      try {
+        const deps = {url:'https://stream-settings.example/chat', model:'fixture', messages:[], tools:[], plain:rows=>rows};
+        for (const stream of [false,true,false]) await WTProvider.request({...deps,stream});
+        return flags;
+      } finally {window.fetch = original;}
+    });
+    assert.deepEqual(streamSettings,[false,true,false]);
     const local=await page.evaluate(async url=>{await WTLocalRuntime.connect(url,'browser-fixture');const p=await WTWorkspace.create({title:'Local integration'});await WTWorkspace.patch({id:p.id,edits:[{path:'main.js',content:"require('fs').writeFileSync('output.txt','generated locally');console.log(42)",expectedVersion:0}]});const result=await WTHarnessTools.definitions.run_command.run({command:'node main.js'},{workspaceId:p.id,operationId:'browser-command',runId:'local-fixture',signal:new AbortController().signal});const output=await WTWorkspace.read({id:p.id,path:'output.txt'});WTLocalRuntime.disconnect();return {result,output};},hostUrl);
     assert.equal(local.result.exitCode,0);assert.match(local.result.output,/42/);assert.equal(local.output.content,'generated locally');
     const compact=await page.evaluate(()=>{const signed={role:'assistant',tool_calls:[{id:'last',type:'function',function:{name:'read',arguments:'{}'},extra_content:{google:{thought_signature:'keep'}}}]};const r={messages:[{role:'system',content:'policy'},{role:'user',content:'goal'},...Array.from({length:20},(_,i)=>[{role:'assistant',content:'x'.repeat(1000)},{role:'user',content:'result '+i}]).flat(),signed,{role:'tool',tool_call_id:'last',content:'receipt'}],seedLength:2,prompt:'goal',events:[],plan:[]};const m=WTAgent.context(r,4000);return {length:JSON.stringify(m).length,signed:m.find(x=>x.tool_calls),last:m.at(-1)};});
@@ -93,7 +156,37 @@ fs.mkdirSync('artifacts/harness', {recursive: true});
     await page.evaluate(()=>WTHarnessUI.files());await page.locator('.harness-dialog').waitFor();await page.screenshot({path:'artifacts/harness/files-desktop.png'});await page.locator('.harness-dialog').getByRole('button',{name:'Close',exact:true}).click();
     await page.evaluate(()=>WTHarnessUI.newChat());await page.locator('.wt-in').fill('Check the source and repair the failing test.');await page.screenshot({path:'artifacts/harness/chat-desktop.png'});
     const first=await page.evaluate(()=>WTConversation.active());await page.evaluate(async()=>{await WTConversation.save([{r:'u',x:'Keep this conversation',ts:1}]);await WTHarnessUI.newChat();});assert.notEqual(await page.evaluate(()=>WTConversation.active()),first);await page.evaluate(id=>WTHarnessUI.switchChat(id),first);assert.equal(await page.evaluate(()=>window.__wtAi.hist().at(-1).x),'Keep this conversation');
+    const saved = await page.evaluate(async () => {
+      const original = WTConversation.active();
+      const {id:workspaceId} = await WTWorkspace.create({title:'Resume project'});
+      try {
+        await WTAgent.run('Finish the saved project.', [], null, {
+          system:()=>'', conversationId:original, workspaceId,
+          ask:async()=>{throw Error('Paused fixture');},
+          tool:async()=>({})
+        });
+      } catch {}
+      const id = WTAgent.current();
+      await WTHarnessUI.newChat();
+      return {id,original,workspaceId,other:WTConversation.active()};
+    });
+    const endpoint = base + '/resume-fixture';
+    await page.route(endpoint, r => r.fulfill({json:{choices:[{message:{role:'assistant',content:'Resume fixture finished.'}}]}}));
+    await page.evaluate(url=>__wtAi.setCfg({on:1,prov:'own',url,m:'fixture'}),endpoint);
+    await page.locator('.wt-in').fill('Keep this unsent draft.');
+    await page.evaluate(id=>window.WTResumeRun(id),saved.id);
+    const resumed = await page.evaluate(async ({id,original,other})=>({
+      active:WTConversation.active(), workspace:localStorage.getItem('webtool-active-workspace'),
+      run:await WTAgent.load(id), originalHistory:await WTConversation.load(original),
+      otherHistory:await WTConversation.load(other),
+    }),saved);
+    assert.equal(resumed.active,saved.original);
+    assert.equal(resumed.workspace,saved.workspaceId);
+    assert.equal(resumed.run.state,'complete');
+    assert.deepEqual(resumed.originalHistory.map(m=>m.x),['Keep this conversation','Resume fixture finished.']);
+    assert.deepEqual(resumed.otherHistory,[]);
+    assert.equal(await page.locator('.wt-in').inputValue(),'Keep this unsent draft.');
     await page.setViewportSize({width:390,height:844});await page.screenshot({path:'artifacts/harness/chat-mobile.png'});assert.equal(await page.locator('#aiWorkspace').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true);
-    assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,checks:['atomic file edits','version conflicts','rollback and ZIP','actual JS tests','isolation','timeouts and stop','repair loop','pending batch resume','budgets','completion guard','stream parsing and signatures','context retention','reload persistence','conversations','responsive UI']}));
+    assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,checks:['atomic file edits','version conflicts','rollback and ZIP','actual JS tests','isolation','timeouts and stop','repair loop','pending batch resume','budgets','per-project verification and switching','stream parsing, settings and signatures','context retention','reload persistence','conversations and resume routing','responsive UI']}));
   } finally {await browser.close();await host.close();fs.rmSync(root,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
