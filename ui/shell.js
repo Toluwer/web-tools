@@ -72,7 +72,8 @@
   }
   contextMedia.addEventListener('change',function(){syncSidebar(currentView);});
   var dialog = $('toolFinder'), finderInput = $('finderInput'), finderList = $('finderList');
-  var lastFocus = null;
+  var lastFocus = null, finderNavigated = false;
+  ['openFinder','sidebarFinder'].forEach(function(id){$(id).setAttribute('aria-haspopup','dialog');$(id).setAttribute('aria-controls','toolFinder');$(id).setAttribute('aria-expanded','false');});
   function openTool(id) { var button=$(id); if (button) button.click(); }
   function searchTools(query) {
     var q=query.toLowerCase().trim();
@@ -106,15 +107,15 @@
     searchTools(finderInput.value).forEach(function(t) {
       var button=document.createElement('button'); button.type='button';
       button.innerHTML=icon(t.id)+'<span>'+t.name+'<small>'+t.desc+'</small></span>';
-      button.addEventListener('click',function(){dialog.close();openTool(t.id);}); finderList.appendChild(button);
+      button.addEventListener('click',function(){finderNavigated=true;dialog.close();openTool(t.id);}); finderList.appendChild(button);
     });
-    if (!finderList.children.length) { var empty=document.createElement('p'); empty.className='command-empty'; empty.textContent='No tools match that search.'; finderList.appendChild(empty); }
+    if (!finderList.children.length) { var empty=document.createElement('p'); empty.className='command-empty'; empty.setAttribute('role','status'); empty.textContent='No tools match that search. Try a different name.'; finderList.appendChild(empty); }
   }
-  function openFinder() { lastFocus=document.activeElement; finderInput.value=''; renderFinder(); dialog.showModal(); finderInput.focus(); }
+  function openFinder() { lastFocus=document.activeElement; finderNavigated=false; finderInput.value=''; renderFinder(); dialog.showModal(); ['openFinder','sidebarFinder'].forEach(function(id){$(id).setAttribute('aria-expanded','true');}); finderInput.focus(); }
   $('openFinder').addEventListener('click',openFinder);
   $('sidebarFinder').addEventListener('click',openFinder);
   $('finderClose').addEventListener('click',function(){dialog.close();});
-  dialog.addEventListener('close',function(){if(lastFocus)lastFocus.focus();});
+  dialog.addEventListener('close',function(){['openFinder','sidebarFinder'].forEach(function(id){$(id).setAttribute('aria-expanded','false');});if(!finderNavigated&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});});
   dialog.addEventListener('click',function(e){if(e.target===dialog){var r=dialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   finderInput.addEventListener('input',renderFinder);
   finderInput.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){var b=finderList.querySelector('button');if(b){e.preventDefault();b.focus();}} if(e.key==='Enter'){var first=finderList.querySelector('button');if(first){e.preventDefault();first.click();}}});
