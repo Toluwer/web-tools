@@ -10,7 +10,6 @@ The presentation layer is authored here and embedded into the standalone HTML fi
 - `word-entry.mjs`, `presentation.js`, `media.js`, and `office-schema.js`: Word generation, slide authoring, image retrieval, and the AI tool contracts.
 - `pagination.js` and `office-editor.js`: natural document pagination and generated-file source editors.
 - `weather.js`, `weather.css`, and `weather/`: photographic forecasts, bundled weather imagery, and photo credits.
-- `research.js`, `research.css`, and `reader*`: research dossiers, evidence notebooks, and isolated public-page reading.
 - `browser.css`: default browser chrome, new tab, settings, panels, and dialogs. Explicitly selected optional GUST skins remain available.
 - `loading.css`: browser loader and main loader loading/error states.
 - `browser-loader.html`: source for the browser launch window, embedded into `WebTool.html`.
@@ -32,14 +31,6 @@ Previews use sandboxed frames without script execution. Active DOCX HTML chunks 
 ## Weather
 
 AI weather now uses Open-Meteo data with location-local timestamps, a 24-hour strip, ten-day forecast, current metrics, unit preferences, and optional motion. Missing readings stay unavailable instead of becoming zero. Backgrounds are bundled raster photographs, not SVG scenes, and do not require runtime image requests. Attribution and source pages appear in the card and `weather/credits.json`; the Unsplash license is linked there. Reduced-motion preferences stop animation.
-
-## Research
-
-Research is a separate workspace for local dossiers, article and academic searches, public-page reading, exact saved excerpts, source notes, citations, and an overall brief. Wikipedia supplies reference articles; Crossref supplies scholarly metadata and available abstracts. Labels distinguish metadata, abstracts, saved excerpts, and retrieved text. This is not a general web search index or access to paywalled papers.
-
-Public HTTPS page reading uses the existing bundled libcurl browser transport in a lazy opaque-origin frame, with a selectable verified Wisp relay. It shares no browser account cookies. Mozilla Readability extracts inert HTML into text; pages requiring scripts or denying access may not be readable. Source responses are bounded to 5 MB and text snapshots to 100,000 characters. No third-party reader API key is required. Transport errors are shown rather than marking failed sources as read.
-
-Selected evidence attaches to AI only through deliberate research actions (or research tools invoked by AI). The context is marked as untrusted evidence, with source identifiers and continuation reads. Source IDs can become real Word footnotes/reference lists or slide notes and linked source slides. Export creates a ZIP containing the dossier, source snapshots, notes, RIS, and BibTeX; importing the ZIP restores a new local dossier. IndexedDB storage is per browser/origin, so export important work before clearing site data.
 
 ## Wisp pool
 
@@ -74,7 +65,7 @@ npm run test:ui
 
 `WEBTOOL_URL` changes the server URL. `UI_OUTPUT` changes the screenshot/download directory (default `artifacts/ui`, ignored by Git).
 
-The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the finder and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, research evidence/persistence/import/export, and mobile layouts. A 27-slide export checks the removed slide ceiling. Browser checks cover its new tab and settings. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather/search/reader transport checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
+The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the finder and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, workspace removal and mobile layouts. A 27-slide export checks the removed slide ceiling. Browser checks cover its new tab and settings. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
 
 `GUST.html` remains an AGPLv3 derivative with its upstream notices and `LICENSE-GUST.txt` retained. Office engine licenses are retained in `vendor/THIRD_PARTY_NOTICES.md` and the adjacent license files.
 

@@ -13,12 +13,14 @@ fs.mkdirSync(output,{recursive:true});
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/WebTool.html');
   await page.locator('.tool-card').first().waitFor();
-  assert.equal(await page.locator('.tool-card').count(),9);
+  assert.equal(await page.locator('.tool-card').count(),8);
   assert.equal(await page.locator('.tool-group').count(),4);
   assert.equal(await page.locator('#workspaceSidebar #dock').count(),1);
   assert.equal(await page.locator('.sidebar-workspace').count(),0);
-  assert.equal(await page.locator('#dock .dock-item').count(),10);
+  assert.equal(await page.locator('#dock .dock-item').count(),9);
   assert.equal(await page.locator('#choiceHome').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#choiceResearch,#researchWorkspace').count(),0);
+  assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
   const primary=page.locator('#assistantForm .primary-button');
   assert.equal(await primary.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
   assert.equal(await primary.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'10px');
@@ -51,7 +53,7 @@ fs.mkdirSync(output,{recursive:true});
   await page.locator('#testBtn').click();
   assert.match(await page.locator('#testErr').textContent(),/doesn't look like/);
   await page.screenshot({path:path.join(output,'tester-desktop.png')});
-  for(const [id,name] of [['choiceChecker','checker'],['choiceMovies','movies'],['choiceBrook','school'],['choiceBeam','chat'],['choiceAI','ai'],['choiceDocuments','documents'],['choiceResearch','research']]){
+  for(const [id,name] of [['choiceChecker','checker'],['choiceMovies','movies'],['choiceBrook','school'],['choiceBeam','chat'],['choiceAI','ai'],['choiceDocuments','documents']]){
     await page.locator('#'+id).click();
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('#'+id).getAttribute('aria-current'),'page');

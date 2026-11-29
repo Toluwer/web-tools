@@ -19,8 +19,8 @@ const vendor=['jszip.min.js','docx-preview.min.js','pptxgen.bundle.js','slides.m
 let deps='<!-- workspace-engines:start -->\n';
 for(const file of vendor)deps+='<script>\n'+read('ui/vendor/'+file).replace(/<\/script/gi,'<\\/script')+'\n</script>\n';
 const credits=JSON.parse(read('ui/weather/credits.json'));const photos=Object.fromEntries(credits.photos.map(p=>[p.name,{author:p.author,page:p.page,data:'data:image/jpeg;base64,'+fs.readFileSync(new URL('../ui/weather/'+p.name+'.jpg',import.meta.url)).toString('base64')}]));
-const sources=['ui/icons.js','ui/media.js','ui/pagination.js','ui/office-schema.js','ui/presentation.js','ui/weather.js','ui/reader.js','ui/research.js','ui/office.js','ui/office-editor.js'];
-deps+='<script>\n'+sources.map(p=>{let code=read(p);if(p==='ui/weather.js')code=code.replace('/* WEATHER_PHOTOS */{}',JSON.stringify(photos));if(p==='ui/reader.js')code=code.replace("/* READER_FRAME */''",JSON.stringify(read('ui/vendor/reader-transport.html'))).replace('/* READER_RELAYS */[]',JSON.stringify(JSON.parse(read('data/wisps.json')).servers.map(s=>s.url)));return code.replace(/<\/script/gi,'<\\/script');}).join('\n')+'\n</script>\n<!-- workspace-engines:end -->\n';
+const sources=['ui/icons.js','ui/media.js','ui/pagination.js','ui/office-schema.js','ui/presentation.js','ui/weather.js','ui/office.js','ui/office-editor.js'];
+deps+='<script>\n'+sources.map(p=>{let code=read(p);if(p==='ui/weather.js')code=code.replace('/* WEATHER_PHOTOS */{}',JSON.stringify(photos));return code.replace(/<\/script/gi,'<\\/script');}).join('\n')+'\n</script>\n<!-- workspace-engines:end -->\n';
 html=html.replace(/<!-- workspace-engines:start -->[\s\S]*?<!-- workspace-engines:end -->\s*/,'');
 html=html.replace('<script>',()=>deps+'<script>');
 if(!html.includes('/* full AI workspace */')){
@@ -45,9 +45,9 @@ html=html.replace(/  aiBuild\(\);\n{2,}/,'  aiBuild();\n\n');
 // Retire the SVG weather scene implementation and route cards through photography.
 const wxStart=html.indexOf('  function aiWxGroup('),wxEnd=html.indexOf('  /* ---------- v83: artifact cards',wxStart);
 if(wxStart>=0&&wxEnd>=0)html=html.slice(0,wxStart)+'  function aiWxCard(card){return window.WTWeather.render(card); }\n\n'+html.slice(wxEnd);
-html=html.replace(/\["aiWorkspace", "documentsWorkspace"\]/g,'["aiWorkspace", "documentsWorkspace", "researchWorkspace"]');
-html=html.replace('id==="aiWorkspace"?name!=="ai":name!=="documents"','id==="aiWorkspace"?name!=="ai":id==="documentsWorkspace"?name!=="documents":name!=="research"');
-html=html.replace('ai: "choiceAI", documents: "choiceDocuments" };','ai: "choiceAI", documents: "choiceDocuments", research: "choiceResearch" };');
+html=html.replaceAll('["aiWorkspace", "documentsWorkspace", "researchWorkspace"]','["aiWorkspace", "documentsWorkspace"]');
+html=html.replaceAll('id==="aiWorkspace"?name!=="ai":id==="documentsWorkspace"?name!=="documents":name!=="research"','id==="aiWorkspace"?name!=="ai":name!=="documents"');
+html=html.replaceAll(', research: "choiceResearch"','');
 if(!html.includes('compose: function(prompt,send)'))html=html.replace('open: aiOpen,', 'compose: function(prompt,send){aiOpen();aiIn.value=prompt;aiIn.focus();window.WTContextRefresh?.();if(send)aiSendB.click();},\n    open: aiOpen,');
 html=html.replace(/    showView\("ai"\);(?:\n    window.WTContextRefresh\?\.\(\);)*/,'    showView("ai");\n    window.WTContextRefresh?.();');
 html=html.replace('Use at most 5 tool calls per question','Use at most 12 tool calls per question').replace(/at most 5 calls per question/g,'at most 12 calls per question').replace(/calls >= 5/g,'calls >= 12');
@@ -56,7 +56,7 @@ html=html.replace('/create_document|create_presentation/.test(name) ? 180000 : 1
 html=html.replace(/\/\^TOOL RESULT read_document:\//g,'/\x5eTOOL RESULT (read_document|research_read_source):/');
 html=html.replace('tc.name === "read_document" ? 60000 : 1400','/read_document|research_read_source/.test(tc.name) ? 60000 : tc.name === "research_search" ? 10000 : 4000').replace('j.tool === "read_document" ? 60000 : 1400','/read_document|research_read_source/.test(j.tool) ? 60000 : j.tool === "research_search" ? 10000 : 4000');
 
-const css=['ui/workspaces.css','ui/research.css','ui/weather.css'].map(read).join('\n');
+const css=['ui/workspaces.css','ui/weather.css'].map(read).join('\n');
 html=html.replace(/<style id="office-design">[\s\S]*?<\/style>\s*/,'');
 html=html.replace('</head>','<style id="office-design">\n'+css+'\n</style>\n</head>');
 writeGenerated(p,html.replace(/\r\n/g,'\n'));
