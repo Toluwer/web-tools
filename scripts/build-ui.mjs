@@ -19,7 +19,6 @@ if(!html.includes('id="workspace"')) {
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="app-header">
     <div class="app-breadcrumb"><strong>Webtool</strong><span class="sep" aria-hidden="true">/</span><span id="workspaceName">Home</span></div>
-    <div class="app-actions"><button class="command-trigger" id="openFinder" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>Find a tool</span><kbd>Ctrl K</kbd></button></div>
   </header>
   <main class="workspace" id="workspace" tabindex="-1">`);
   html=html.replace('<nav class="dock" id="dock" aria-label="Tools">','</main>\n  <nav class="dock" id="dock" aria-label="Tools">\n    <a class="rail-brand" href="#workspace" title="Webtool home" aria-label="Webtool home" onclick="document.getElementById(\'choiceHome\').click(); return false;">'+brand+'</a>');
@@ -42,15 +41,16 @@ if(!html.includes('id="workspace"')) {
   }
 \n`+html.slice(navEnd);
   html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#000000")');
-  html=html.replace('</html>',`<dialog class="command-dialog" id="toolFinder" aria-label="Find a tool"><div class="command-head"><input type="search" id="finderInput" placeholder="Find a tool…" aria-label="Search tools" autocomplete="off"><button type="button" id="finderClose" aria-label="Close tool finder">Esc</button></div><div class="command-list" id="finderList"></div></dialog>\n</body>\n</html>`);
 }
+html=html.replace(/<div class="app-actions">\s*<button[^>]*\bid="openFinder"[^>]*>[\s\S]*?<\/button>\s*<\/div>/g,'');
+html=html.replace(/<dialog[^>]*\bid="toolFinder"[^>]*>[\s\S]*?<\/dialog>/g,'');
 const homePattern=/<(?:section|div)\b[^>]*\bid="startScreen"[^>]*>[\s\S]*?(?=<div class="games" id="moviesView")/;
 if(!homePattern.test(html))throw Error('Home workspace boundaries missing');
 html=html.replace(homePattern,()=>read('ui/home.html').trimEnd()+'\n  ');
 const shell='<!-- webtool-shell:start -->\n<script>\n'+read('ui/shell.js')+'\n</script>\n<!-- webtool-shell:end -->';
 html=html.replace(/\s*<!-- webtool-shell:start -->[\s\S]*?<!-- webtool-shell:end -->\s*/,'\n');
 // The upstream file closes body before its final scripts. Initialize only after
-// all application scripts and the tool-finder dialog have been parsed.
+// all application scripts have been parsed.
 html=html.replace(/\n<\/body>\s*/g,'\n');
 const end=html.lastIndexOf('</html>');
 html=html.slice(0,end).trimEnd()+'\n\n'+shell+'\n</body>\n</html>\n';

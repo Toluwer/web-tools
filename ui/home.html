@@ -1,27 +1,15 @@
 <section id="startScreen" class="welcome home-workspace" aria-labelledby="homeTitle">
-  <header class="home-page-header"><h1 id="homeTitle">Home</h1></header>
-  <section class="home-task" aria-labelledby="assistantTitle">
-    <h2 id="assistantTitle">What would you like to work on?</h2>
-    <form id="assistantForm" class="home-task-composer">
-      <textarea id="assistantPrompt" rows="2" placeholder="Ask a question or describe a task" aria-label="Message for Webtool AI"></textarea>
-      <div class="home-task-actions">
-        <span class="home-task-provider">Webtool AI</span>
-        <button class="primary-button" type="submit">Continue <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+  <div class="home-launchpad">
+    <header class="home-heading"><h1 id="homeTitle">Webtool</h1></header>
+    <form id="assistantForm" class="home-prompt" aria-label="Start a task with AI">
+      <textarea id="assistantPrompt" rows="2" placeholder="Ask AI anything" aria-label="Message for Webtool AI"></textarea>
+      <div class="home-prompt-actions">
+        <span class="home-prompt-label">AI assistant</span>
+        <button class="primary-button home-prompt-submit" type="submit" aria-label="Continue to AI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
       </div>
     </form>
-  </section>
-  <section class="home-directory" aria-labelledby="toolsTitle">
-    <header class="home-directory-header">
-      <div class="home-directory-heading"><h2 id="toolsTitle">Tools</h2><span id="homeResultCount" role="status" aria-live="polite"></span></div>
-      <div class="home-directory-search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-        <input id="homeSearch" type="search" placeholder="Search tools" autocomplete="off" aria-label="Search tools">
-        <button id="homeClearSearch" type="button" aria-label="Clear tool search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-      </div>
-    </header>
-    <div id="toolGrid" class="home-directory-list"></div>
-    <p id="homeNoResults" role="status" class="home-empty" hidden>No matching tools. Try a different search.</p>
-  </section>
-  <div class="home-notice" id="gustFallback" style="display:none"><span>Your browser needs permission to open a new window.</span><a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
-  <div id="startStats" style="display:none"></div>
+    <nav class="home-apps" id="toolGrid" aria-label="Open a workspace"></nav>
+    <div class="home-notice" id="gustFallback" style="display:none"><span>Your browser needs permission to open a new window.</span><a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
+    <div id="startStats" style="display:none"></div>
+  </div>
 </section>

@@ -67,7 +67,7 @@ npm run test:ui
 
 `WEBTOOL_URL` changes the server URL. `UI_OUTPUT` changes the screenshot/download directory (default `artifacts/ui`, ignored by Git).
 
-The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the finder and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, workspace removal and mobile layouts. A 27-slide export checks the removed slide ceiling. Browser checks cover its new tab and settings. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
+The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the home launcher and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, workspace removal and mobile layouts. A 27-slide export checks the removed slide ceiling. Browser checks cover its new tab and settings. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
 
 `GUST.html` remains an AGPLv3 derivative with its upstream notices and `LICENSE-GUST.txt` retained. Office engine licenses are retained in `vendor/THIRD_PARTY_NOTICES.md` and the adjacent license files.
 

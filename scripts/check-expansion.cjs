@@ -31,9 +31,7 @@ fs.mkdirSync('artifacts/expansion',{recursive:true});
   // The retired workspace is not mounted, searchable, or advertised as an AI tool.
   await page.locator('#choiceHome').click();
   assert.equal(await page.locator('#choiceResearch,#researchWorkspace').count(),0);
-  await page.locator('#homeSearch').fill('Research');
   assert.equal(await page.locator('.tool-card').filter({hasText:/^Research$/}).count(),0);
-  await page.locator('#homeSearch').fill('');
   assert.equal(await page.evaluate(()=>Object.keys(WTAuthoring.definitions).some(name=>name.startsWith('research_'))),false);
   await page.locator('#choiceDocuments').click();
   assert.equal(await page.locator('#documentsWorkspace').isVisible(),true);
