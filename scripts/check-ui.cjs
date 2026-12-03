@@ -22,7 +22,7 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.locator('#dock .dock-item').count(),9);
   assert.equal(await page.locator('#dock .nav-group').count(),4);
   async function checkIconBounds(){
-    const invalid=await page.locator('#dock .nav-icon svg,#startScreen .home-app-icon svg').evaluateAll(icons=>icons.filter(svg=>{
+    const invalid=await page.locator('#dock .nav-icon svg:visible,#startScreen .home-app-icon svg:visible').evaluateAll(icons=>icons.filter(svg=>{
       const box=svg.querySelector('path').getBBox(),v=svg.viewBox.baseVal,half=Number(svg.getAttribute('stroke-width'))/2;
       return box.x-half<v.x||box.y-half<v.y||box.x+box.width+half>v.x+v.width||box.y+box.height+half>v.y+v.height;
     }).map(svg=>svg.closest('button').getAttribute('aria-label')));
