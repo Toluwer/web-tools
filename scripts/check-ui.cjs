@@ -20,6 +20,21 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.locator('#workspaceSidebar #dock').count(),1);
   assert.equal(await page.locator('.sidebar-workspace').count(),0);
   assert.equal(await page.locator('#dock .dock-item').count(),9);
+  assert.equal(await page.locator('#dock .nav-group').count(),4);
+  async function checkIconBounds(){
+    const invalid=await page.locator('#dock .nav-icon svg,#startScreen .home-app-icon svg').evaluateAll(icons=>icons.filter(svg=>{
+      const box=svg.querySelector('path').getBBox(),v=svg.viewBox.baseVal,half=Number(svg.getAttribute('stroke-width'))/2;
+      return box.x-half<v.x||box.y-half<v.y||box.x+box.width+half>v.x+v.width||box.y+box.height+half>v.y+v.height;
+    }).map(svg=>svg.closest('button').getAttribute('aria-label')));
+    assert.deepEqual(invalid,[],'Navigation glyphs stay inside viewBox including stroke');
+  }
+  await checkIconBounds();
+  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+  assert.equal(await page.locator('body.nav-collapsed').count(),1);
+  assert.equal(await page.locator('#workspaceSidebar').evaluate(n=>n.clientWidth),67);
+  await page.screenshot({path:path.join(output,'sidebar-collapsed.png')});
+  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+  assert.equal(await page.locator('body.nav-collapsed').count(),0);
   assert.equal(await page.locator('#choiceHome').getAttribute('aria-current'),'page');
   assert.equal(await page.locator('#choiceResearch,#researchWorkspace').count(),0);
   assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
@@ -51,9 +66,13 @@ fs.mkdirSync(output,{recursive:true});
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.screenshot({path:path.join(output,'ai-settings-desktop.png')});
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
-  for(const width of [390,768]){
+  for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     await page.locator(width<=640?'body > #dock':'#workspaceSidebar #dock').waitFor();
+    await checkIconBounds();
+    if(width<=640){
+      assert.equal(await page.locator('#dock .nav-item').evaluateAll(items=>items.every(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;})),true,'All mobile navigation buttons fully on-screen');
+    }
     for(const [id,name] of [['choiceHome','home'],['choiceTest','tester'],['choiceChecker','checker'],['choiceMovies','movies'],['choiceBrook','school'],['choiceBeam','chat']]){
       await page.locator('#'+id).click();
       await page.screenshot({path:path.join(output,name+'-'+width+'.png')});

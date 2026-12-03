@@ -9,7 +9,7 @@ const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'
 const loading=read('ui/loading.css');
 let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n</style>';
+const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');

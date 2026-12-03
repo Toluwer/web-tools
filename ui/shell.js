@@ -78,26 +78,67 @@
   var chatSearch=$('beamSearchBtn'),chatDrawer=$('beamDrawerBtn');
   if(chatSearch)chatSearch.setAttribute('aria-label','Search messages');
   if(chatDrawer)chatDrawer.setAttribute('aria-label','Chat details');
-  // Reuse the original navigation buttons in both responsive layouts.
+  // Keep the original action nodes, but replace their presentation and placement.
   var globalSide=node('aside','workspace-sidebar');globalSide.id='workspaceSidebar';globalSide.setAttribute('aria-label','Workspace navigation');
-  globalSide.innerHTML='<div class="sidebar-heading"><strong>Webtool</strong></div><div class="sidebar-section-title">Workspace</div>';
-  var sideNav=$('dock');
-  sideNav.setAttribute('aria-label','Workspaces');
+  var brandRow=node('header','nav-brand-row'),brand=node('div','nav-brand'),mark=node('span','nav-brand-mark');
+  mark.innerHTML=WTIcon('brand');mark.setAttribute('aria-hidden','true');
+  brand.append(mark,node('strong','nav-brand-text','Webtool'));
+  var collapse=node('button','nav-collapse');collapse.type='button';collapse.innerHTML=WTIcon('panel');collapse.setAttribute('aria-controls','dock');
+  brandRow.append(brand,collapse);globalSide.append(brandRow);
+  var sideNav=$('dock');sideNav.className='dock workspace-nav';sideNav.setAttribute('aria-label','Workspaces');
   sideNav.querySelectorAll('.rail-brand,.dock-divider').forEach(function(n){n.remove();});
-  globalSide.appendChild(sideNav);
-  var detailSlot=node('div','sidebar-detail');globalSide.appendChild(detailSlot);
-  document.body.appendChild(globalSide);
+  var navigationGroups=[
+    {name:'',ids:['choiceHome']},
+    {name:'Workspace',ids:['choiceAI','choiceDocuments','choiceBeam']},
+    {name:'Explore',ids:['choiceBrook','choiceMovies','choiceGust']},
+    {name:'Utilities',ids:['choiceChecker','choiceTest']}
+  ];
+  navigationGroups.forEach(function(group){
+    var section=node('div','nav-group');
+    if(group.name){var caption=node('span','nav-group-label',group.name);caption.setAttribute('aria-hidden','true');section.append(caption);}
+    group.ids.forEach(function(id){
+      var item=$(id),label=id==='choiceHome'?'Home':tools.find(function(t){return t.id===id;}).name;
+      var svg=item.querySelector('svg');
+      var glyph=node('span','nav-icon');glyph.setAttribute('aria-hidden','true');glyph.append(svg);
+      var text=node('span','dk-lab nav-label',label);
+      item.replaceChildren(glyph,text);item.className='dock-item nav-item';item.type='button';
+      item.setAttribute('aria-label',label);item.title=label;
+      section.append(item);
+    });
+    sideNav.append(section);
+  });
+  globalSide.append(sideNav);
+  var detailSlot=node('div','sidebar-detail nav-context');globalSide.append(detailSlot);
+  document.body.append(globalSide);
   var mobileContext=node('div','mobile-context');$('workspace').prepend(mobileContext);
   var contextMedia=window.matchMedia('(max-width:640px)'),currentView='start';
-  var contextViews={checker:checkerSide,test:testSide};
-  Object.keys(contextViews).forEach(function(key){var side=contextViews[key];side.querySelectorAll('.context-title,.context-button,.context-note').forEach(function(n){n.remove();});side.remove();});
+  var contextViews={checker:checkerSide};
+  checkerSide.querySelectorAll('.context-title,.context-button,.context-note').forEach(function(n){n.remove();});
+  checkerSide.remove();testSide.remove();
+  var collapsed=false;
+  try{collapsed=localStorage.getItem('wt-sidebar-collapsed')==='1';}catch(e){}
+  function applySidebar(){
+    var compact=collapsed&&!contextMedia.matches;
+    document.body.classList.toggle('nav-collapsed',compact);
+    collapse.setAttribute('aria-expanded',String(!compact));
+    collapse.setAttribute('aria-label',compact?'Expand sidebar':'Collapse sidebar');
+    collapse.title=compact?'Expand sidebar':'Collapse sidebar';
+    Object.values(contextViews).forEach(function(side){side.hidden=true;});
+    var context=contextViews[currentView],inside=!!context&&(contextMedia.matches||compact);
+    mobileContext.hidden=!inside;
+    detailSlot.hidden=!context||inside;
+    if(context){context.hidden=false;(inside?mobileContext:detailSlot).append(context);}
+  }
+  collapse.addEventListener('click',function(){collapsed=!collapsed;try{localStorage.setItem('wt-sidebar-collapsed',collapsed?'1':'0');}catch(e){}applySidebar();});
   function syncSidebar(name){
     currentView=name;
-    (contextMedia.matches?document.body:globalSide).insertBefore(sideNav,contextMedia.matches?null:detailSlot);
-    sideNav.querySelectorAll('.dock-item').forEach(function(b){var active=b.id===({start:'choiceHome',checker:'choiceChecker',test:'choiceTest',movies:'choiceMovies',brook:'choiceBrook',beam:'choiceBeam',ai:'choiceAI',documents:'choiceDocuments'}[name]);b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-    Object.values(contextViews).forEach(function(side){side.hidden=true;});
-    mobileContext.hidden=!contextViews[name]||!contextViews[name].children.length;
-    if(contextViews[name]){contextViews[name].hidden=false;(contextMedia.matches?mobileContext:detailSlot).appendChild(contextViews[name]);}
+    if(contextMedia.matches){if(sideNav.parentNode!==document.body)document.body.append(sideNav);}
+    else if(sideNav.parentNode!==globalSide)globalSide.insertBefore(sideNav,detailSlot);
+    sideNav.querySelectorAll('.dock-item').forEach(function(b){
+      var active=b.id===({start:'choiceHome',checker:'choiceChecker',test:'choiceTest',movies:'choiceMovies',brook:'choiceBrook',beam:'choiceBeam',ai:'choiceAI',documents:'choiceDocuments'}[name]);
+      b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+    applySidebar();
   }
   contextMedia.addEventListener('change',function(){syncSidebar(currentView);});
   function openTool(id){var button=$(id);if(button)button.click();}
@@ -109,7 +150,7 @@
     var button=node('button','tool-card home-app');button.type='button';button.dataset.tool=id;
     button.setAttribute('aria-label',t.name);
     var glyph=node('span','home-app-icon');glyph.setAttribute('aria-hidden','true');
-    glyph.innerHTML=$(id).querySelector('svg').outerHTML;
+    glyph.append($(id).querySelector('svg').cloneNode(true));
     button.append(glyph,node('span','home-app-name',t.name));
     button.addEventListener('click',function(){openTool(id);});
     launcher.append(button);
