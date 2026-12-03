@@ -60,24 +60,7 @@
   while(school.firstChild)schoolContent.appendChild(school.firstChild);
   school.appendChild(schoolContent);
   localSections(schoolTabs,'School information sections',schoolContent,'.brook-bar');
-  var intro=$('beamIntro'),introLayout=node('div','chat-intro'),chatWelcome=node('header','chat-welcome');
-  chatWelcome.append(node('h2','','Chat'),node('p','','Sign in or choose the available account option.'));
-  introLayout.append(chatWelcome,intro.querySelector('.beam-card'));intro.appendChild(introLayout);
-  var chatInput=$('beamMsg'),chatRow=chatInput?.closest('.beam-chatrow'),chatLog=document.querySelector('.beam-log'),chatReply=document.querySelector('.beam-reply');
-  if(chatInput)chatInput.setAttribute('aria-label','Message');
-  if(chatLog){chatLog.setAttribute('role','log');chatLog.setAttribute('aria-label','Messages');chatLog.setAttribute('aria-live','off');}
-  if(chatRow){
-    chatRow.setAttribute('role','group');chatRow.setAttribute('aria-label','Message composer');
-    if(chatReply&&chatReply.parentNode===chatRow.parentNode){
-      var composer=node('div','chat-composer');
-      chatRow.before(composer);
-      composer.append(chatReply,chatRow);
-    }else chatRow.classList.add('chat-composer-standalone');
-  }
-  if(chatReply){chatReply.setAttribute('role','group');chatReply.setAttribute('aria-label','Reply context');}
-  var chatSearch=$('beamSearchBtn'),chatDrawer=$('beamDrawerBtn');
-  if(chatSearch)chatSearch.setAttribute('aria-label','Search messages');
-  if(chatDrawer)chatDrawer.setAttribute('aria-label','Chat details');
+  window.WTChatView.mount();
   // Keep the original action nodes, but replace their presentation and placement.
   var globalSide=node('aside','workspace-sidebar');globalSide.id='workspaceSidebar';globalSide.setAttribute('aria-label','Workspace navigation');
   var brandRow=node('header','nav-brand-row'),brand=node('div','nav-brand'),mark=node('span','nav-brand-mark');

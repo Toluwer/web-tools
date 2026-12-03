@@ -9,7 +9,7 @@ const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'
 const loading=read('ui/loading.css');
 let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n</style>';
+const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
@@ -47,7 +47,18 @@ html=html.replace(/<dialog[^>]*\bid="toolFinder"[^>]*>[\s\S]*?<\/dialog>/g,'');
 const homePattern=/<(?:section|div)\b[^>]*\bid="startScreen"[^>]*>[\s\S]*?(?=<div class="games" id="moviesView")/;
 if(!homePattern.test(html))throw Error('Home workspace boundaries missing');
 html=html.replace(homePattern,()=>read('ui/home.html').trimEnd()+'\n  ');
-const shell='<!-- webtool-shell:start -->\n<script>\n'+read('ui/shell.js')+'\n</script>\n<!-- webtool-shell:end -->';
+const chatPattern=/<(?:div|section)\b[^>]*\bid="beamView"[^>]*>[\s\S]*?(?=\n\s*<\/main>)/;
+if(!chatPattern.test(html))throw Error('Chat workspace boundaries missing');
+html=html.replace(chatPattern,()=>read('ui/chat.html').trimEnd()+'\n');
+const renderStart=html.indexOf('  function appendActs(row, e) {');
+const renderEnd=html.indexOf('  function msgRow(e) {',renderStart);
+if(renderStart<0||renderEnd<0)throw Error('Chat renderer boundaries missing');
+html=html.slice(0,renderStart)+read('ui/chat-render.js').trimEnd()+'\n'+html.slice(renderEnd);
+const tabsStart=html.indexOf('  function renderTabs() {');
+const tabsEnd=html.indexOf('  function rebuildDmTabs() {',tabsStart);
+if(tabsStart<0||tabsEnd<0)throw Error('Chat thread renderer boundaries missing');
+html=html.slice(0,tabsStart)+read('ui/chat-threads.js').trimEnd()+'\n'+html.slice(tabsEnd);
+const shell='<!-- webtool-shell:start -->\n<script>\n'+read('ui/chat-view.js')+'\n'+read('ui/shell.js')+'\n</script>\n<!-- webtool-shell:end -->';
 html=html.replace(/\s*<!-- webtool-shell:start -->[\s\S]*?<!-- webtool-shell:end -->\s*/,'\n');
 // The upstream file closes body before its final scripts. Initialize only after
 // all application scripts have been parsed.

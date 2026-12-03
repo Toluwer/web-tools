@@ -15,11 +15,6 @@
 
 
 
-.bm-cloud{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;color:var(--muted)}
-.bm-cloud .wt-icon,.bm-icbtn .wt-icon{width:19px;height:19px}
-.bp-av,.beam-me{flex:none;align-self:center}
-.beam-me{width:32px;height:32px;min-height:0;overflow:hidden;line-height:1}
-.beam-head{gap:12px;align-items:center}
 .item .why-cat,.item .cat{margin-left:auto;flex:none;padding-left:16px;font-size:12px}
 .item .host{min-width:0;overflow-wrap:anywhere}
 .frow{gap:16px}

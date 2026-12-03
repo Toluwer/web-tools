@@ -57,7 +57,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
     if(tab==='sched')assert.equal(await page.locator('.bk-kv > div').evaluateAll(rows=>rows.every(row=>row.querySelector('.v').getBoundingClientRect().left-row.querySelector('.k').getBoundingClientRect().right>=16)),true,'School labels and values have a real layout gap');
   }
   await page.locator('#choiceBeam').click();
-  assert.equal(await page.locator('.chat-intro .beam-card').count(),1);
+  assert.equal(await page.locator('.chat-entry-layout .beam-card').count(),1);
   assert.equal(await page.locator('.chat-capabilities').count(),0);
   assert.equal(await page.locator('#beamMsg').getAttribute('aria-label'),'Message');
   assert.equal(await page.locator('.beam-log').getAttribute('role'),'log');
@@ -69,7 +69,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   await page.locator('#beamEnterBtn').click();
   assert.equal(await page.locator('#beamNameIn').isVisible(),true);
   await page.setViewportSize({width:390,height:844});
-  assert.equal(await page.locator('.chat-intro').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'Chat entry fits phone width');
+  assert.equal(await page.locator('.chat-entry-layout').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'Chat entry fits phone width');
   await page.screenshot({path:path.join(output,'chat-entry-mobile.png')});
   await page.setViewportSize({width:1440,height:960});
   // Exercise the real artifact rendering and local downloads with a test AI provider.
