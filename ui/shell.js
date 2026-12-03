@@ -109,28 +109,39 @@
     return tools.filter(function(t){return (t.name+' '+t.desc+' '+t.group).toLowerCase().indexOf(q)!==-1;});
   }
   function icon(id) { var svg=$(id).querySelector('svg'); return svg ? svg.outerHTML : ''; }
-  var grid=$('toolGrid'),groups=new Map();
+  var grid=$('toolGrid'),groups=new Map(),homeSearch=$('homeSearch'),clearSearch=$('homeClearSearch'),homeCount=$('homeResultCount');
   ['Create','Connect','Explore','Links'].forEach(function(name){
-    var section=node('section','tool-group');
-    var heading=node('h3','tool-group-title',name);
+    var section=node('section','tool-group home-directory-group');
+    var heading=node('h3','home-group-heading',name);
     heading.id='tool-group-'+name.toLowerCase();
     section.setAttribute('aria-labelledby',heading.id);
-    var list=node('div','tool-group-list');
+    var list=node('div','home-group-rows');
     section.append(heading,list);grid.appendChild(section);
     groups.set(name,{section:section,list:list});
   });
-  tools.forEach(function(t) {
-    var button=document.createElement('button');
-    button.className='tool-card'; button.type='button'; button.dataset.tool=t.id;
-    button.innerHTML='<span class="tool-icon" aria-hidden="true">'+icon(t.id)+'</span><span class="tool-description"><span class="tool-name">'+t.name+'</span><span class="tool-desc">'+t.desc+'</span></span><span class="tool-arrow" aria-hidden="true">›</span>';
-    button.addEventListener('click',function(){openTool(t.id);}); groups.get(t.group).list.appendChild(button);
+  tools.forEach(function(t){
+    var button=node('button','tool-card home-tool-row');button.type='button';button.dataset.tool=t.id;
+    var glyph=node('span','home-tool-symbol');glyph.setAttribute('aria-hidden','true');glyph.innerHTML=icon(t.id);
+    var copy=node('span','home-tool-copy');copy.append(node('span','home-tool-title',t.name),node('span','home-tool-caption',t.desc));
+    var arrow=node('span','home-tool-next');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+    button.append(glyph,copy,arrow);
+    button.addEventListener('click',function(){openTool(t.id);});groups.get(t.group).list.append(button);
   });
-  $('homeSearch').addEventListener('input',function(){
-    var ids=searchTools(this.value).map(function(t){return t.id;});
-    grid.querySelectorAll('[data-tool]').forEach(function(b){b.hidden=ids.indexOf(b.dataset.tool)===-1;});
+  function filterHome(){
+    var ids=searchTools(homeSearch.value).map(function(t){return t.id;});
+    grid.querySelectorAll('[data-tool]').forEach(function(b){b.hidden=!ids.includes(b.dataset.tool);});
     groups.forEach(function(group){group.section.hidden=!group.list.querySelector('.tool-card:not([hidden])');});
     $('homeNoResults').hidden=ids.length>0;
-  });
+    clearSearch.hidden=!homeSearch.value;
+    homeCount.textContent=ids.length===tools.length?tools.length+' tools':ids.length+' of '+tools.length+' tools';
+  }
+  homeSearch.addEventListener('input',filterHome);
+  clearSearch.addEventListener('click',function(){homeSearch.value='';filterHome();homeSearch.focus();});
+  filterHome();
+  var homePrompt=$('assistantPrompt');
+  function resizeHomePrompt(){homePrompt.style.height='auto';homePrompt.style.height=Math.min(homePrompt.scrollHeight,176)+'px';}
+  homePrompt.addEventListener('input',resizeHomePrompt);
+  homePrompt.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('assistantForm').requestSubmit();}});
   function renderFinder() {
     finderList.textContent='';
     searchTools(finderInput.value).forEach(function(t) {
@@ -206,12 +217,6 @@
     else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}
   });
   window.WTOffice.mount();
-  $('homeTitle').textContent='All tools';
-  $('homeTitle').nextElementSibling.remove();
-  $('toolsTitle').textContent='Browse tools';
-  $('assistantTitle').nextElementSibling.textContent='Ask a question or start a document.';
-  $('startScreen').insertBefore($('assistantTitle').closest('.home-assistant'),$('startScreen').querySelector('.home-section'));
-  $('assistantTitle').lastChild.textContent=' Webtool AI';
 
   $('workspaceName').textContent='All tools';document.body.dataset.view='start';syncSidebar('start');
 })();

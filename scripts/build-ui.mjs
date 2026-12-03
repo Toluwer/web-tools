@@ -9,7 +9,7 @@ const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'
 const loading=read('ui/loading.css');
 let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n</style>';
+const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
@@ -22,15 +22,6 @@ if(!html.includes('id="workspace"')) {
     <div class="app-actions"><button class="command-trigger" id="openFinder" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>Find a tool</span><kbd>Ctrl K</kbd></button></div>
   </header>
   <main class="workspace" id="workspace" tabindex="-1">`);
-  html=html.replace(/<div class="welcome" id="startScreen">[\s\S]*?(?=<div class="games" id="moviesView")/,`<section class="welcome" id="startScreen" aria-labelledby="homeTitle">
-    <div class="page-heading"><div><h1 id="homeTitle">A little space for everything.</h1><p>Your tools, conversations, and things worth discovering.</p></div></div>
-    <label class="home-search" for="homeSearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="homeSearch" type="search" placeholder="What would you like to do?" autocomplete="off" aria-label="Find a tool"></label>
-    <section class="home-section" aria-labelledby="toolsTitle"><h2 class="section-heading" id="toolsTitle">Your workspace</h2><div class="tool-grid" id="toolGrid"></div><p class="home-no-results" id="homeNoResults" role="status" hidden>No tools match that search.</p></section>
-    <section class="home-assistant" aria-labelledby="assistantTitle"><div class="assistant-label" id="assistantTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>Make room for an idea.</div><p>Ask a question, work through a problem, or create something with Webtool AI.</p><form class="assistant-compose" id="assistantForm"><input id="assistantPrompt" placeholder="Ask Webtool anything" aria-label="Message for Webtool AI"><button class="primary-button" type="submit">Ask AI <span aria-hidden="true">↗</span></button></form></section>
-    <div class="gust-fallback" id="gustFallback" style="display:none"><span>Your browser needs permission to open a new window.</span><a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
-    <div class="start-stats" id="startStats" style="display:none"></div>
-  </section>
-  `);
   html=html.replace('<nav class="dock" id="dock" aria-label="Tools">','</main>\n  <nav class="dock" id="dock" aria-label="Tools">\n    <a class="rail-brand" href="#workspace" title="Webtool home" aria-label="Webtool home" onclick="document.getElementById(\'choiceHome\').click(); return false;">'+brand+'</a>');
   html=html.replace(/\s*<span class="dock-thumb"[^>]*><\/span>/,'');
   html=html.replace('<div class="blocker-bar" id="blockerBar">','<h1 class="tool-page-title">Link checker</h1><p class="tool-page-sub">Available links from the latest IXL Study posts, all in one place.</p>\n    <div class="blocker-bar" id="blockerBar">');
@@ -53,6 +44,9 @@ if(!html.includes('id="workspace"')) {
   html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#000000")');
   html=html.replace('</html>',`<dialog class="command-dialog" id="toolFinder" aria-label="Find a tool"><div class="command-head"><input type="search" id="finderInput" placeholder="Find a tool…" aria-label="Search tools" autocomplete="off"><button type="button" id="finderClose" aria-label="Close tool finder">Esc</button></div><div class="command-list" id="finderList"></div></dialog>\n</body>\n</html>`);
 }
+const homePattern=/<(?:section|div)\b[^>]*\bid="startScreen"[^>]*>[\s\S]*?(?=<div class="games" id="moviesView")/;
+if(!homePattern.test(html))throw Error('Home workspace boundaries missing');
+html=html.replace(homePattern,()=>read('ui/home.html').trimEnd()+'\n  ');
 const shell='<!-- webtool-shell:start -->\n<script>\n'+read('ui/shell.js')+'\n</script>\n<!-- webtool-shell:end -->';
 html=html.replace(/\s*<!-- webtool-shell:start -->[\s\S]*?<!-- webtool-shell:end -->\s*/,'\n');
 // The upstream file closes body before its final scripts. Initialize only after
