@@ -31,6 +31,9 @@ const output=path.resolve(process.env.UI_OUTPUT||'artifacts/ui');fs.mkdirSync(ou
   assert.equal(await page.locator('#beamLog .bm-file').count(),1);
   assert.equal(await page.locator('#beamLog .bm-rxchip').count(),1);
   assert.equal(await page.locator('#beamTabs .bm-tab').count(),2);
+  assert.equal(await page.locator('#beamLive .composer-upload').count(),0,'No legacy duplicate upload button');
+  await page.locator('#beamLog').evaluate(n=>n.scrollTop=0);
+  await page.mouse.move(0,0);
   await page.screenshot({path:path.join(output,'chat-redesign-conversation.png')});
   await page.locator('[data-i="one"]').hover();
   await page.locator('[data-i="one"]').getByRole('button',{name:'Reply',exact:true}).click();
@@ -57,6 +60,8 @@ const output=path.resolve(process.env.UI_OUTPUT||'artifacts/ui');fs.mkdirSync(ou
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.locator('.chat-timeline').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true);
   assert.equal(await page.locator('#beamMsg').isVisible(),true);
+  await page.locator('#beamLog').evaluate(n=>n.scrollTop=n.scrollHeight);
+  await page.mouse.move(0,0);
   await page.screenshot({path:path.join(output,'chat-redesign-mobile.png')});
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({passed:true,checked:'login, registration, real message renderer, replies, reactions, file cards, search, room details, menu, direct threads, mobile'}));
