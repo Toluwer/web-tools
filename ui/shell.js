@@ -36,15 +36,30 @@
   var testNote=node('p','context-note');testNote.innerHTML='<strong>One link or a whole list.</strong>Paste addresses separated by spaces or new lines. Press Ctrl + Enter to start checking.';testSide.appendChild(testNote);
   while(tester.firstChild)testInner.appendChild(tester.firstChild);
   testStage.appendChild(testInner);tester.append(testSide,testStage);
-  var movies=$('moviesView'),movieSide=sidebar('Library','library-sidebar'),movieContent=node('div','library-content');
-  movieSide.appendChild(movies.querySelector('.mv-tabs'));
-  var movieNote=node('p','context-note');movieNote.innerHTML='<strong>Something worth watching.</strong>Explore films and series, or search for a title you already have in mind.';movieSide.appendChild(movieNote);
+  function localSections(tabs,label,content,headerSelector){
+    tabs.classList.add('workspace-section-nav');
+    tabs.setAttribute('role','group');
+    tabs.setAttribute('aria-label',label);
+    var header=content.querySelector(headerSelector);
+    if(header&&header.parentNode===content)header.after(tabs);else content.prepend(tabs);
+    function sync(){
+      tabs.querySelectorAll('button').forEach(function(button){
+        button.setAttribute('aria-pressed',String(button.classList.contains('on')));
+      });
+    }
+    new MutationObserver(sync).observe(tabs,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    sync();
+  }
+  var movies=$('moviesView'),movieTabs=movies.querySelector('.mv-tabs'),movieContent=node('div','library-content');
   while(movies.firstChild)movieContent.appendChild(movies.firstChild);
-  movies.append(movieSide,movieContent);
-  var school=$('brookView'),schoolSide=sidebar('Brookwood','school-sidebar'),schoolContent=node('div','brook-content');schoolSide.appendChild($('brookTabs'));
-  var schoolNote=node('p','context-note');schoolNote.innerHTML='<strong>Ahead of your day.</strong>School updates, events, and schedules, together in one workspace.';schoolSide.appendChild(schoolNote);
+  movies.appendChild(movieContent);
+  localSections(movieTabs,'Movie and series categories',movieContent,'.games-head');
+  var movieSearch=$('mvSearch');
+  if(movieSearch)movieSearch.setAttribute('aria-label','Search movies and series');
+  var school=$('brookView'),schoolTabs=$('brookTabs'),schoolContent=node('div','brook-content');
   while(school.firstChild)schoolContent.appendChild(school.firstChild);
-  school.append(schoolSide,schoolContent);
+  school.appendChild(schoolContent);
+  localSections(schoolTabs,'School information sections',schoolContent,'.brook-bar');
   var intro=$('beamIntro'),introLayout=node('div','chat-intro'),chatWelcome=node('header','chat-welcome');
   chatWelcome.append(node('h2','','Chat'),node('p','','Sign in or choose the available account option.'));
   introLayout.append(chatWelcome,intro.querySelector('.beam-card'));intro.appendChild(introLayout);
@@ -74,7 +89,7 @@
   document.body.appendChild(globalSide);
   var mobileContext=node('div','mobile-context');$('workspace').prepend(mobileContext);
   var contextMedia=window.matchMedia('(max-width:640px)'),currentView='start';
-  var contextViews={checker:checkerSide,test:testSide,movies:movieSide,brook:schoolSide};
+  var contextViews={checker:checkerSide,test:testSide};
   Object.keys(contextViews).forEach(function(key){var side=contextViews[key];side.querySelectorAll('.context-title,.context-button,.context-note').forEach(function(n){n.remove();});side.remove();});
   function syncSidebar(name){
     currentView=name;
