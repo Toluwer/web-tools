@@ -42,9 +42,9 @@
   var resultsTitle=node('h2','','Results');resultsTitle.id='checkerResultsTitle';
   resultsHeader.append(resultsTitle,$('footer'));
   var resultsBody=node('div','checker-results-body');
-  resultsBody.append($('liveHeader'),$('listBar'),$('list'),$('filteredWrap'),$('stateEmpty'),$('stateError'));
   $('liveHeader').setAttribute('role','status');
   $('listSearch').placeholder='Filter results';
+  resultsBody.append($('liveHeader'),$('listBar'),$('list'),$('filteredWrap'),$('stateEmpty'),$('stateError'));
   results.append(resultsHeader,resultsBody);
   checkerStage.append(checkerHeader,checkerControls,results);
   checker.replaceChildren(checkerStage);
