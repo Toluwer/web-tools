@@ -9,10 +9,16 @@ const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'
 const loading=read('ui/loading.css');
 let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n</style>';
+const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n'+read('ui/checker.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#000000">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
+html=html.replace(/<script id="webtool-boot">[\s\S]*?<\/script>\s*/,'');
+html=html.replace('</title>','</title>\n<script id="webtool-boot">document.documentElement.setAttribute("data-wt-boot","");document.addEventListener("DOMContentLoaded",function(){document.documentElement.removeAttribute("data-wt-boot");},{once:true});</script>');
+const composerStart=html.indexOf('  function cmAttach(ta) {');
+const composerEnd=html.indexOf('  function aiToolRun(name, args) {',composerStart);
+if(composerStart<0||composerEnd<0)throw Error('Composer anchors missing');
+html=html.slice(0,composerStart)+read('ui/native-composer.js').trimEnd()+'\n\n'+html.slice(composerEnd);
 if(!html.includes('id="workspace"')) {
   const brand='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 17 6-13 6 13 5-17"/><path d="M13 7h6"/></svg>';
   html=html.replace(/<body>/,`<body>
@@ -91,7 +97,7 @@ browser=browser.replace('style="width:200px; min-width:200px; height:100%; backg
 browser=browser.replace('style="flex:1; overflow-y:auto; padding:40px 48px; display:flex; flex-direction:column; gap:32px;"','class="browser-settings-content"');
 write('GUST.html',browser);
 let loader=read('loader.html');
-loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
+loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block;visibility:hidden;background:#000}#frame[data-ready]{visibility:visible}\nhtml,body{background:#000}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
 loader=loader.replace('content="#000000"','content="#141414"');
 loader=loader.replace('<div id="fail"><div><b>All routes failed</b>every host unreachable</div></div>','<div id="fail"><div><b>Unable to load Webtool</b><span>The available hosts could not be reached. Check your connection, then try again.</span><br><button id="retry" type="button">Try again</button></div></div>');
 if(!loader.includes('getElementById("retry").addEventListener'))loader=loader.replace('  ladder();','  document.getElementById("retry").addEventListener("click", ladder);\n  ladder();');

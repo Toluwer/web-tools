@@ -24,14 +24,30 @@
     ['choiceChecker','choiceTest'].forEach(function(id){var t=tools.find(function(x){return x.id===id;}),b=node('button','context-button'+(id===active?' active':''));b.type='button';b.innerHTML=$(id).querySelector('svg').outerHTML+'<span>'+t.name+'</span>';if(id===active)b.setAttribute('aria-current','page');b.addEventListener('click',function(){openTool(id);});side.appendChild(b);});return side;
   }
   // Construct new workspace layouts around the tool logic's stable element IDs.
-  var checker=$('container'), checkerSide=linksSidebar('choiceChecker'),checkerStage=node('div','tool-stage'),checkerInner=node('div','tool-stage-inner');
-  checkerSide.appendChild(node('div','context-label','Network'));
-  checkerSide.appendChild($('blockerBar'));
-  checkerSide.appendChild(node('div','context-label','Source'));
-  checkerSide.appendChild($('postBar'));
-  var checkerNote=node('p','context-note');checkerNote.innerHTML='<strong>Ready when you are.</strong>Choose a post to scan its links. Filter the results or copy the available addresses together.';checkerSide.appendChild(checkerNote);
-  while(checker.firstChild)checkerInner.appendChild(checker.firstChild);
-  checkerStage.appendChild(checkerInner);checker.append(checkerSide,checkerStage);
+  var checker=$('container'),checkerStage=node('div','checker-workspace');
+  var checkerHeader=node('header','checker-header');
+  checkerHeader.append(checker.querySelector('.tool-page-title'),checker.querySelector('.tool-page-sub'));
+  checkerHeader.querySelector('p').textContent='Browse and review links from a source post.';
+  var checkerControls=node('section','checker-controls');
+  checkerControls.setAttribute('aria-label','Source settings');
+  var network=node('div','checker-control'),source=node('div','checker-control');
+  network.append(node('label','checker-label','Network'),$('blockerBar'));
+  network.firstChild.htmlFor='blockerTrigger';
+  source.append(node('label','checker-label','Source post'),$('postBar'));
+  source.firstChild.htmlFor='postTrigger';
+  checkerControls.append(network,source);
+  var results=node('section','checker-results');
+  results.setAttribute('aria-labelledby','checkerResultsTitle');
+  var resultsHeader=node('header','checker-results-header');
+  var resultsTitle=node('h2','','Results');resultsTitle.id='checkerResultsTitle';
+  resultsHeader.append(resultsTitle,$('footer'));
+  var resultsBody=node('div','checker-results-body');
+  resultsBody.append($('liveHeader'),$('listBar'),$('list'),$('filteredWrap'),$('stateEmpty'),$('stateError'));
+  $('liveHeader').setAttribute('role','status');
+  $('listSearch').placeholder='Filter results';
+  results.append(resultsHeader,resultsBody);
+  checkerStage.append(checkerHeader,checkerControls,results);
+  checker.replaceChildren(checkerStage);
   var tester=$('testView'),testSide=linksSidebar('choiceTest'),testStage=node('div','tool-stage'),testInner=node('div','tool-stage-inner');
   var testNote=node('p','context-note');testNote.innerHTML='<strong>One link or a whole list.</strong>Paste addresses separated by spaces or new lines. Press Ctrl + Enter to start checking.';testSide.appendChild(testNote);
   while(tester.firstChild)testInner.appendChild(tester.firstChild);
@@ -95,9 +111,8 @@
   document.body.append(globalSide);
   var mobileContext=node('div','mobile-context');$('workspace').prepend(mobileContext);
   var contextMedia=window.matchMedia('(max-width:640px)'),currentView='start';
-  var contextViews={checker:checkerSide};
-  checkerSide.querySelectorAll('.context-title,.context-button,.context-note').forEach(function(n){n.remove();});
-  checkerSide.remove();testSide.remove();
+  var contextViews={};
+  testSide.remove();
   var collapsed=false;
   try{collapsed=localStorage.getItem('wt-sidebar-collapsed')==='1';}catch(e){}
   function applySidebar(){
@@ -168,4 +183,7 @@
   window.WTOffice.mount();
 
   $('workspaceName').textContent='Home';document.body.dataset.view='start';syncSidebar('start');
+  document.documentElement.removeAttribute('data-wt-boot');
+  document.documentElement.setAttribute('data-wt-ready','');
+  if(window.parent!==window)window.parent.postMessage({type:'wt-shell-ready'},'*');
 })();

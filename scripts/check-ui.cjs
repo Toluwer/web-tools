@@ -14,6 +14,8 @@ fs.mkdirSync(output,{recursive:true});
   await page.goto(base+'/WebTool.html');
   await page.locator('.tool-card').first().waitFor();
   assert.equal(await page.locator('.tool-card').count(),8);
+  assert.equal(await page.locator('html[data-wt-ready]').count(),1);
+  assert.equal(await page.locator('html[data-wt-boot]').count(),0);
   assert.equal(await page.locator('#startScreen .home-apps .home-app').count(),8);
   assert.equal(await page.locator('#startScreen .home-prompt textarea').count(),1);
   assert.equal(await page.locator('#openFinder,#sidebarFinder,#toolFinder,#homeSearch').count(),0);
@@ -53,6 +55,12 @@ fs.mkdirSync(output,{recursive:true});
     await page.locator('#'+id).click();
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('#'+id).getAttribute('aria-current'),'page');
+    if(name==='checker'){
+      assert.equal(await page.locator('#container .checker-controls').count(),1);
+      assert.equal(await page.locator('#container #list').count(),1);
+      assert.equal(await page.locator('#container #blockerBar').count(),1);
+      assert.equal(await page.locator('#container #postBar').count(),1);
+    }
     await page.screenshot({path:path.join(output,name+'-desktop.png')});
   }
   await page.locator('#choiceHome').click();
@@ -62,6 +70,8 @@ fs.mkdirSync(output,{recursive:true});
   assert.ok(tall>await page.locator('#assistantPrompt').evaluate(n=>n.offsetHeight),'Home task input expands');
   await page.locator('#assistantForm button').click();
   assert.equal(await page.locator('.wt-in').inputValue(),'Help me write an outline');
+  assert.equal(await page.locator('.wt-in.cm-on').count(),0);
+  assert.notEqual(await page.locator('.wt-in').evaluate(n=>getComputedStyle(n).color),'rgba(0, 0, 0, 0)');
   await page.screenshot({path:path.join(output,'assistant-desktop.png')});
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.screenshot({path:path.join(output,'ai-settings-desktop.png')});

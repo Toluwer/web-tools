@@ -26,7 +26,8 @@ body{background:#141414;color:#f3f3f3;font:13px/1.6 'Segoe UI',Arial,sans-serif;
 #frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#181818;display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#frame{display:block}
+#frame{display:block;visibility:hidden;background:#000}#frame[data-ready]{visibility:visible}
+html,body{background:#000}
 </style>
 </head>
 <body>
@@ -44,6 +45,16 @@ body{background:#141414;color:#f3f3f3;font:13px/1.6 'Segoe UI',Arial,sans-serif;
   var frame = document.getElementById("frame");
   var fail = document.getElementById("fail");
   var run = 0;
+  function reveal() { frame.setAttribute("data-ready",""); }
+  frame.addEventListener("load",function(){
+    try {
+      var doc=frame.contentDocument;
+      if(doc&&doc.getElementById("startScreen")&&doc.documentElement.hasAttribute("data-wt-ready")) reveal();
+    } catch(e) {}
+  });
+  window.addEventListener("message",function(e){
+    if(e.source===frame.contentWindow&&e.data&&e.data.type==="wt-shell-ready") reveal();
+  });
 
   function bust(u) { return u + (u.indexOf("?") < 0 ? "?" : "&") + "v=" + run; }
 
@@ -77,6 +88,7 @@ body{background:#141414;color:#f3f3f3;font:13px/1.6 'Segoe UI',Arial,sans-serif;
 
   function ladder() {
     run = Date.now();
+    frame.removeAttribute("data-ready");
     fail.style.display = "none";
     var steps = [
       { name: "raw",   run: function () { return fetchText(bust(RAW)).then(useSrcdoc); } },
