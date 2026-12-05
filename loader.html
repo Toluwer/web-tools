@@ -49,7 +49,7 @@ html,body{background:#000}
   frame.addEventListener("load",function(){
     try {
       var doc=frame.contentDocument;
-      if(doc&&doc.getElementById("startScreen")&&doc.documentElement.hasAttribute("data-wt-ready")) reveal();
+      if(doc&&doc.getElementById("startScreen")&&(doc.documentElement.hasAttribute("data-wt-ready")||doc.getElementById("workspaceSidebar"))) reveal();
     } catch(e) {}
   });
   window.addEventListener("message",function(e){
