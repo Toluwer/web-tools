@@ -18,7 +18,7 @@
     }
     var date=dayKey(e.ts||Date.now());
     if(date!==lastDayKey){lastDayKey=date;lastSender=null;V.log.appendChild(el("div","bm-day",dayLabel(e.ts||Date.now())));}
-    var mine=!!e.m,sender=mine?"You":(e.w||"Guest"),senderKey=mine?"me":sender;
+    var mine=!!e.m&&!e.ai,sender=e.ai?"WebTool":mine?"You":(e.w||"Guest"),senderKey=mine?"me":sender;
     var grouped=senderKey===lastSender&&!e.r&&!e.to;
     lastSender=senderKey;
     var row=el("article","bm-row chat-message "+(mine?"me":"them")+(grouped?" grp":"")+(e.to?" wh":"")+(e.dm?" dm":""));
@@ -28,7 +28,7 @@
     if(!grouped){var av=avatarInline(mine?(myName||e.w||"You"):sender);avatar.appendChild(av);}
     var main=el("div","chat-message-main");
     var header=el("div","bm-namerow chat-message-header");
-    if(!grouped)header.appendChild(el("span","bm-name",sender));
+    if(!grouped){header.appendChild(el("span","bm-name",sender));if(e.ai)header.appendChild(el("span","wt-badge","AI"));}
     if(e.to&&!grouped)header.appendChild(el("span","bm-wh-lab",e.dm?"Direct message":(mine?"To "+e.to:"Whisper")));
     var meta=el("span","bm-meta",hm(e.ts||Date.now())+(e.ed?" · edited":""));
     if(mine&&e.i)meta.appendChild(el("span","bm-tick",seenIds[e.i]?"✓✓":(deliveredIds[e.i]?"✓":"")));
@@ -41,7 +41,7 @@
       content.appendChild(q);
     }
     if(e.x){
-      if(e.x.indexOf("```")>=0){var rich=aiRich(e.x),wrap=el("div","wt-rich");wrap.appendChild(rich.frag);content.appendChild(wrap);if(rich.code)row.classList.add("hascode");}
+      if(e.ai||e.x.indexOf("```")>=0){var rich=aiRich(e.x),wrap=el("div","wt-rich");wrap.appendChild(rich.frag);content.appendChild(wrap);if(rich.code)row.classList.add("hascode");}
       else content.appendChild(fmtText(e.x));
     }
     if(e.f)content.appendChild(fileCard(e.f,e));
