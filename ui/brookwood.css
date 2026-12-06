@@ -1,5 +1,5 @@
 /* Brookwood workspace: dedicated layout, not a global theme. */
-#brookView{min-width:0;min-height:0;background:#000;color:var(--ink)}
+#brookView{min-width:0;min-height:0;background:#111111;color:var(--ink)}
 #brookView .brook-content{width:100%;min-width:0;min-height:0}
 #brookView .brook-bar{padding:22px 32px 18px;display:flex;align-items:center;gap:16px;border:0}
 #brookView .brook-id{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
@@ -11,7 +11,7 @@
 #brookView .brook-upd.stale{color:#d9bd8d}
 #brookView .bk-site,#brookView .brook-refresh{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #383838;background:#181818;color:#eee;text-decoration:none;border-radius:8px;min-height:38px;font-size:13px;white-space:nowrap}
 #brookView .bk-site:hover,#brookView .brook-refresh:hover{background:#2d2d2d}
-#brookView .brook-tabs{display:flex;flex:none;gap:24px;padding:0 32px;border-bottom:1px solid #292929;overflow:auto;scrollbar-width:none;background:#000}
+#brookView .brook-tabs{display:flex;flex:none;gap:24px;padding:0 32px;border-bottom:1px solid #292929;overflow:auto;scrollbar-width:none;background:#111111}
 #brookView .bk-tab{position:relative;border-radius:0!important;background:none!important;padding:12px 1px 14px;min-height:44px;font-size:14px;white-space:nowrap;color:#999;border:0;font-weight:500}
 #brookView .bk-tab:hover{color:#fff}
 #brookView .bk-tab.on{color:#fff;font-weight:600}
@@ -20,20 +20,20 @@
 #brookView .brook-wrap{max-width:1180px;margin:0 auto;display:flex;gap:24px;flex-direction:column}
 #brookView .brook-wrap>section{min-width:0;display:flex;flex-direction:column;gap:22px}
 #brookView .bk-search-area{position:relative;display:block;max-width:360px;width:100%;align-self:flex-end}
-#brookView .bk-search-box{display:flex;align-items:center;gap:10px;background:#181818;border:1px solid #303030;padding:0 12px;border-radius:8px;color:#aaa}
+#brookView .bk-search-box{display:flex;align-items:center;gap:10px;background:#181818;border:1px solid #383838;padding:0 12px;border-radius:8px;color:#aaa}
 #brookView .bk-search-box:focus-within{border-color:#777}
 #brookView .bk-search-box input{background:none;border:0;outline:0;color:#fff;min-width:0;width:100%;height:40px;font:inherit;font-size:14px}
 #brookView .bk-search-results{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:min(100%,360px);background:#181818;border:1px solid #383838;border-radius:8px;max-height:320px;overflow:auto;padding:6px}
 #brookView .bk-search-results[hidden]{display:none}
 #brookView .bk-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;width:100%;text-align:left;color:#eee;font-size:13px;border-radius:6px}
-#brookView .bk-search-result:hover{background:#292929}
+#brookView .bk-search-result:hover{background:#2d2d2d}
 #brookView .bk-search-result small{color:#aaa}
 #brookView .bk-day-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #brookView .bk-day-heading h2,#brookView .pg-title{font-size:30px;letter-spacing:-1px;font-weight:650;margin:0;color:#f4f4f4}
 #brookView .bk-day-date,#brookView .pg-sub{font-size:13px;color:#aaa}
 #brookView .bk-dashboard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
 #brookView .bk-main-column,#brookView .bk-side-column{display:flex;flex-direction:column;gap:20px;min-width:0}
-#brookView .bk-current{padding:24px;background:#181818;border:1px solid #303030;border-radius:12px}
+#brookView .bk-current{padding:24px;background:#181818;border:1px solid #383838;border-radius:12px}
 #brookView .bk-overline{color:#aaa;font-size:13px;font-weight:500}
 #brookView .bk-current-title{font-size:clamp(24px,3vw,36px);font-weight:650;letter-spacing:-1px;line-height:1.2;margin-top:12px;overflow-wrap:anywhere}
 #brookView .bk-current-sub{font-size:14px;color:#aaa;margin:8px 0 0}
@@ -41,7 +41,7 @@
 #brookView progress::-webkit-progress-bar{background:#383838}
 #brookView progress::-webkit-progress-value{background:#fff}
 #brookView progress::-moz-progress-bar{background:#fff}
-#brookView .bk-panel{min-width:0;border:1px solid #303030;border-radius:12px;padding:18px 20px;background:#111}
+#brookView .bk-panel{min-width:0;border:1px solid #383838;border-radius:12px;padding:18px 20px;background:#111}
 #brookView .bk-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 #brookView .bk-panel-head h2,#brookView .bk-calendar-head h2{font-size:16px;font-weight:600;margin:0}
 #brookView .bk-text-action{color:#aaa;font-size:12px;padding:6px 0;white-space:nowrap;background:transparent;border:0}
@@ -69,7 +69,7 @@
 #brookView .bk-latest-item p{font-size:12px;color:#aaa;line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #brookView .bk-latest-item:hover strong{text-decoration:underline}
 #brookView .bk-calendar-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
-#brookView .bk-calendar,#brookView .bk-agenda{padding:18px;background:#111;border:1px solid #303030;border-radius:12px;min-width:0}
+#brookView .bk-calendar,#brookView .bk-agenda{padding:18px;background:#111;border:1px solid #383838;border-radius:12px;min-width:0}
 #brookView .bk-calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 #brookView .bk-calendar-arrow{width:36px;height:36px;font-size:25px;color:#eee;border-radius:8px;background:#242424;line-height:1}
 #brookView .bk-calendar-arrow:hover{background:#383838}
@@ -82,7 +82,7 @@
 #brookView .bk-day.selected{background:#fff;color:#111}
 #brookView .bk-day.selected small{color:#444}
 #brookView .bk-agenda-date{font-size:12px;color:#aaa;font-weight:500;margin:18px 0 4px}
-#brookView .bk-card{background:#111;border:1px solid #303030;border-radius:10px;padding:20px}
+#brookView .bk-card{background:#111;border:1px solid #383838;border-radius:10px;padding:20px}
 #brookView .bk-card h3{font-size:16px;margin:0 0 12px}
 #brookView #bkNews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 #brookView #bkNews .pg-head,#brookView #bkNews .bk-card:not(.bk-news){grid-column:1/-1}

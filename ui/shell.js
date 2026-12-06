@@ -48,10 +48,19 @@
   results.append(resultsHeader,resultsBody);
   checkerStage.append(checkerHeader,checkerControls,results);
   checker.replaceChildren(checkerStage);
-  var tester=$('testView'),testSide=linksSidebar('choiceTest'),testStage=node('div','tool-stage'),testInner=node('div','tool-stage-inner');
-  var testNote=node('p','context-note');testNote.innerHTML='<strong>One link or a whole list.</strong>Paste addresses separated by spaces or new lines. Press Ctrl + Enter to start checking.';testSide.appendChild(testNote);
-  while(tester.firstChild)testInner.appendChild(tester.firstChild);
-  testStage.appendChild(testInner);tester.append(testSide,testStage);
+  var tester=$('testView'),testerFields=[$('testResult'),$('testProg'),$('testBatch')];
+  function syncTesterResults(){
+    $('testerEmpty').hidden=testerFields.some(function(el){return el.style.display!=='none';});
+    $('testerClear').disabled=$('testBtn').disabled;
+  }
+  $('testerClear').addEventListener('click',function(){
+    $('testInput').value='';
+    $('testInput').focus();
+  });
+  var testerObserver=new MutationObserver(syncTesterResults);
+  testerFields.forEach(function(el){testerObserver.observe(el,{attributes:true,attributeFilter:['style']});});
+  testerObserver.observe($('testBtn'),{attributes:true,attributeFilter:['disabled']});
+  syncTesterResults();
   function localSections(tabs,label,content,headerSelector){
     tabs.classList.add('workspace-section-nav');
     tabs.setAttribute('role','group');
@@ -112,7 +121,6 @@
   var mobileContext=node('div','mobile-context');$('workspace').prepend(mobileContext);
   var contextMedia=window.matchMedia('(max-width:640px)'),currentView='start';
   var contextViews={};
-  testSide.remove();
   var collapsed=false;
   try{collapsed=localStorage.getItem('wt-sidebar-collapsed')==='1';}catch(e){}
   function applySidebar(){

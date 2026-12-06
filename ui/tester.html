@@ -1,0 +1,26 @@
+<div class="test tester-page" id="testView" style="display:none" aria-label="Link tester">
+  <div class="tester-workspace">
+    <header class="tester-heading">
+      <button class="barhome" id="testHome" type="button" aria-label="Back to home" hidden>Back</button>
+      <div><h1>Link tester</h1><p>Check the availability of one or more addresses.</p></div>
+      <span id="testSub" class="tester-network"></span>
+    </header>
+    <div class="tester-layout">
+      <section class="tester-input-panel" aria-labelledby="testerInputTitle">
+        <div class="tester-panel-heading"><h2 id="testerInputTitle">Addresses</h2><button class="tester-clear" id="testerClear" type="button">Clear</button></div>
+        <label class="tester-field-label" for="testInput">URLs or domains</label>
+        <textarea class="t-input" id="testInput" rows="6" placeholder="example.com&#10;https://example.org" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="tester-input-footer"><span>Separate addresses with spaces or new lines.</span><button class="t-btn" id="testBtn" type="button">Check</button></div>
+        <p class="tester-shortcut">Ctrl + Enter to check</p>
+        <div class="test-err" id="testErr" style="display:none" role="status"></div>
+      </section>
+      <section class="tester-results-panel" aria-labelledby="testerResultsTitle">
+        <div class="tester-panel-heading"><h2 id="testerResultsTitle">Results</h2></div>
+        <div id="testerEmpty" class="tester-empty"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg><h3>No results yet</h3><p>Enter addresses and run a check.</p></div>
+        <div class="t-prog" id="testProg" style="display:none" role="status"></div>
+        <div class="t-result" id="testResult" style="display:none"></div>
+        <div class="t-mlist" id="testBatch" style="display:none"></div>
+      </section>
+    </div>
+  </div>
+</div>

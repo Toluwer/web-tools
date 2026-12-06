@@ -18,7 +18,7 @@ body.nav-collapsed { --shell-nav:68px; }
 .workspace-sidebar {
   position:fixed; inset:0 auto 0 0; width:var(--shell-nav);
   display:flex; flex-direction:column; gap:12px; padding:12px 10px;
-  background:#141414; border-right:1px solid var(--control-border);
+  background:#181818; border-right:1px solid var(--control-border);
   overflow-y:auto; overflow-x:hidden; z-index:35; scrollbar-width:thin;
 }
 .nav-brand-row { display:flex; align-items:center; gap:4px; min-height:40px; padding:0 4px; flex:none; }
@@ -37,7 +37,7 @@ body.nav-collapsed { --shell-nav:68px; }
 }
 .workspace-nav .nav-item:hover { background:var(--control-bg); color:var(--ink); }
 .workspace-nav .nav-item.on { background:var(--control-hover); color:var(--ink); font-weight:600; }
-.workspace-nav .nav-item.on::before { content:""; position:absolute; inset:11px auto 11px 2px; width:2px; border-radius:2px; background:var(--ink); }
+.workspace-nav .nav-item.on::before { content:""; position:absolute; inset:11px auto 11px 2px; width:2px; border-radius:2px; background:var(--accent); }
 .nav-icon { display:grid; place-items:center; flex:0 0 24px; width:24px; height:24px; overflow:visible; }
 .nav-icon svg { display:block; width:20px; height:20px; flex:none; overflow:visible; }
 .workspace-nav .nav-label { display:block; position:static; min-width:0; opacity:1; transform:none; color:inherit; font-size:14px; line-height:1.4; white-space:normal; overflow-wrap:anywhere; }
@@ -63,7 +63,7 @@ body.nav-collapsed { --shell-nav:68px; }
     height:calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom));
     display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); align-items:center; gap:0;
     padding:8px 6px calc(8px + env(safe-area-inset-bottom));
-    background:#141414; border-top:1px solid var(--control-border); overflow:visible;
+    background:#181818; border-top:1px solid var(--control-border); overflow:visible;
   }
   body > .workspace-nav .nav-group { display:contents; }
   body > .workspace-nav .nav-label,body > .workspace-nav .nav-group-label { display:none; }
