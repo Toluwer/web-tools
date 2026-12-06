@@ -937,6 +937,116 @@ html[data-wt-boot] body{visibility:hidden}
  #container .post-trigger-date{display:none}
 }
 
+/* Brookwood workspace: dedicated layout, not a global theme. */
+#brookView{min-width:0;min-height:0;background:#000;color:var(--ink)}
+#brookView .brook-content{width:100%;min-width:0;min-height:0}
+#brookView .brook-bar{padding:22px 32px 18px;display:flex;align-items:center;gap:16px;border:0}
+#brookView .brook-id{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+#brookView .brook-logo{width:44px;height:44px;object-fit:contain;background:transparent;border-radius:0}
+#brookView .brook-name{margin:0;font-size:25px;line-height:1.15;letter-spacing:-.75px;font-weight:650}
+#brookView .brook-sub{margin:4px 0 0;color:#aaa;font-size:13px}
+#brookView .brook-bar-right{display:flex;align-items:center;gap:10px}
+#brookView .brook-upd{display:block;font-size:11px;color:#999;white-space:nowrap}
+#brookView .brook-upd.stale{color:#d9bd8d}
+#brookView .bk-site,#brookView .brook-refresh{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #383838;background:#181818;color:#eee;text-decoration:none;border-radius:8px;min-height:38px;font-size:13px;white-space:nowrap}
+#brookView .bk-site:hover,#brookView .brook-refresh:hover{background:#2d2d2d}
+#brookView .brook-tabs{display:flex;flex:none;gap:24px;padding:0 32px;border-bottom:1px solid #292929;overflow:auto;scrollbar-width:none;background:#000}
+#brookView .bk-tab{position:relative;border-radius:0!important;background:none!important;padding:12px 1px 14px;min-height:44px;font-size:14px;white-space:nowrap;color:#999;border:0;font-weight:500}
+#brookView .bk-tab:hover{color:#fff}
+#brookView .bk-tab.on{color:#fff;font-weight:600}
+#brookView .bk-tab.on:after{content:"";height:2px;background:#fff;position:absolute;inset:auto 0 0}
+#brookView .brook-body{flex:1;min-height:0;min-width:0;overflow:auto;padding:24px 32px 40px}
+#brookView .brook-wrap{max-width:1180px;margin:0 auto;display:flex;gap:24px;flex-direction:column}
+#brookView .brook-wrap>section{min-width:0;display:flex;flex-direction:column;gap:22px}
+#brookView .bk-search-area{position:relative;display:block;max-width:360px;width:100%;align-self:flex-end}
+#brookView .bk-search-box{display:flex;align-items:center;gap:10px;background:#181818;border:1px solid #303030;padding:0 12px;border-radius:8px;color:#aaa}
+#brookView .bk-search-box:focus-within{border-color:#777}
+#brookView .bk-search-box input{background:none;border:0;outline:0;color:#fff;min-width:0;width:100%;height:40px;font:inherit;font-size:14px}
+#brookView .bk-search-results{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:min(100%,360px);background:#181818;border:1px solid #383838;border-radius:8px;max-height:320px;overflow:auto;padding:6px}
+#brookView .bk-search-results[hidden]{display:none}
+#brookView .bk-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;width:100%;text-align:left;color:#eee;font-size:13px;border-radius:6px}
+#brookView .bk-search-result:hover{background:#292929}
+#brookView .bk-search-result small{color:#aaa}
+#brookView .bk-day-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#brookView .bk-day-heading h2,#brookView .pg-title{font-size:30px;letter-spacing:-1px;font-weight:650;margin:0;color:#f4f4f4}
+#brookView .bk-day-date,#brookView .pg-sub{font-size:13px;color:#aaa}
+#brookView .bk-dashboard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+#brookView .bk-main-column,#brookView .bk-side-column{display:flex;flex-direction:column;gap:20px;min-width:0}
+#brookView .bk-current{padding:24px;background:#181818;border:1px solid #303030;border-radius:12px}
+#brookView .bk-overline{color:#aaa;font-size:13px;font-weight:500}
+#brookView .bk-current-title{font-size:clamp(24px,3vw,36px);font-weight:650;letter-spacing:-1px;line-height:1.2;margin-top:12px;overflow-wrap:anywhere}
+#brookView .bk-current-sub{font-size:14px;color:#aaa;margin:8px 0 0}
+#brookView progress{appearance:none;width:100%;height:4px;border:0;border-radius:4px;background:#383838;margin-top:24px;overflow:hidden}
+#brookView progress::-webkit-progress-bar{background:#383838}
+#brookView progress::-webkit-progress-value{background:#fff}
+#brookView progress::-moz-progress-bar{background:#fff}
+#brookView .bk-panel{min-width:0;border:1px solid #303030;border-radius:12px;padding:18px 20px;background:#111}
+#brookView .bk-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#brookView .bk-panel-head h2,#brookView .bk-calendar-head h2{font-size:16px;font-weight:600;margin:0}
+#brookView .bk-text-action{color:#aaa;font-size:12px;padding:6px 0;white-space:nowrap;background:transparent;border:0}
+#brookView .bk-text-action:hover{color:#fff;text-decoration:underline}
+#brookView .bk-count-number{font-size:48px;font-weight:620;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#brookView .bk-count-unit{color:#aaa;font-size:13px;margin-top:5px}
+#brookView .bk-count-name{font-size:17px;font-weight:550;margin-top:18px}
+#brookView .bk-count-date{font-size:13px;color:#aaa;margin-top:4px}
+#brookView .bk-brow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 44px;gap:8px;padding:13px 0;align-items:center;border-bottom:1px solid #292929;font-size:13px}
+#brookView .bk-brow .tt,#brookView .bk-brow .st{color:#aaa;font-size:12px}
+#brookView .bk-brow.now{background:#242424;box-shadow:none;border-radius:6px;padding-inline:8px;border-bottom-color:transparent}
+#brookView .bk-brow.now .st{color:#fff}
+#brookView .bk-brow:last-child,#brookView .bk-evrow:last-child,#brookView .bk-hrow:last-child{border-bottom:0}
+#brookView .bk-brow.past{color:#999}
+#brookView .bk-evrow{align-items:flex-start;padding:13px 0;gap:12px;border-bottom:1px solid #292929}
+#brookView .bk-evrow>div:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+#brookView .bk-evrow .when{width:76px;color:#aaa;font-size:12px}
+#brookView .bk-evrow .when .sub{display:block;font-size:11px}
+#brookView .bk-evrow .desc{font-size:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}
+#brookView .bk-evrow .desc.open{display:block}
+#brookView .bk-tag{align-self:flex-start;flex:none;margin:0;padding:4px 6px;border:1px solid #383838;border-radius:5px}
+#brookView .bk-latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#brookView .bk-latest-item{display:block;min-width:0;text-decoration:none;color:#eee;border-left:1px solid #383838;padding-left:12px}
+#brookView .bk-latest-item strong{font-weight:550;font-size:14px;overflow-wrap:anywhere}
+#brookView .bk-latest-item p{font-size:12px;color:#aaa;line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#brookView .bk-latest-item:hover strong{text-decoration:underline}
+#brookView .bk-calendar-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+#brookView .bk-calendar,#brookView .bk-agenda{padding:18px;background:#111;border:1px solid #303030;border-radius:12px;min-width:0}
+#brookView .bk-calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#brookView .bk-calendar-arrow{width:36px;height:36px;font-size:25px;color:#eee;border-radius:8px;background:#242424;line-height:1}
+#brookView .bk-calendar-arrow:hover{background:#383838}
+#brookView .bk-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#brookView .bk-weekday{text-align:center;color:#999;font-size:11px;padding:8px 0}
+#brookView .bk-day{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:45px;border-radius:7px;font-size:14px;color:#ddd}
+#brookView .bk-day small{font-size:10px;color:#aaa}
+#brookView .bk-day.is-today{outline:1px solid #777;outline-offset:-1px}
+#brookView .bk-day:hover{background:#242424}
+#brookView .bk-day.selected{background:#fff;color:#111}
+#brookView .bk-day.selected small{color:#444}
+#brookView .bk-agenda-date{font-size:12px;color:#aaa;font-weight:500;margin:18px 0 4px}
+#brookView .bk-card{background:#111;border:1px solid #303030;border-radius:10px;padding:20px}
+#brookView .bk-card h3{font-size:16px;margin:0 0 12px}
+#brookView #bkNews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#brookView #bkNews .pg-head,#brookView #bkNews .bk-card:not(.bk-news){grid-column:1/-1}
+#brookView #bkNews .bk-news{display:flex;flex-direction:column;padding:0;overflow:hidden;gap:0}
+#brookView #bkNews .bk-news:first-of-type{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#brookView #bkNews .bk-news .ph,#brookView #bkNews .bk-news .noimg{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:0;background:#242424}
+#brookView #bkNews .bk-news .noimg{display:grid;place-items:center;font-size:32px;color:#777}
+#brookView #bkNews .bk-news .bd{padding:18px}
+#brookView #bkNews .bk-news .sm{display:block;font-size:13px;line-height:1.5}
+#brookView #bkNews .bk-news .go{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#fff}
+#brookView #bkSched .bk-sched-table td{padding:13px 8px;font-size:14px}
+#brookView .bk-kv>div{display:flex;gap:20px}
+#brookView .bk-hrow{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:16px}
+#brookView .bk-hrow .dt,#brookView .bk-hrow .kind{font-size:12px;color:#aaa}
+#brookView .bk-hrow .kind{display:block;margin-bottom:4px}
+#brookView .bk-hrow .rng{display:block;width:auto;font-size:11px}
+#brookView .bk-hrow .cd{border:0;padding:0;font-size:12px;color:#aaa}
+#brookView .bk-hrow .cd.tap{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#brookView .bk-empty,#brookView .bk-note{color:#aaa;font-size:13px;line-height:1.5;padding:8px 0}
+#brookView .bk-footnote{font-size:11px;color:#888;border-top:1px solid #292929;padding:16px 0}
+#brookView button:focus-visible,#brookView a:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+@media(max-width:1000px){#brookView .brook-bar,#brookView .brook-body{padding-inline:24px}#brookView .brook-tabs{padding-inline:24px}#brookView .bk-dashboard{gap:16px}}
+@media(max-width:760px){#brookView .brook-bar{padding:16px;gap:8px}#brookView .brook-body{padding:18px 16px 28px}#brookView .brook-tabs{padding:0 16px;gap:20px}#brookView .brook-logo{width:34px;height:34px}#brookView .brook-name{font-size:20px}#brookView .brook-upd{display:none}#brookView .bk-site{display:none}#brookView .brook-refresh span{display:none}#brookView .bk-search-area{max-width:none}#brookView .bk-dashboard,#brookView .bk-calendar-layout{grid-template-columns:minmax(0,1fr)}#brookView .bk-latest{grid-template-columns:1fr}#brookView .bk-panel{padding:16px}#brookView .bk-hrow{grid-template-columns:74px minmax(0,1fr) auto;gap:9px}#brookView .bk-day-heading h2,#brookView .pg-title{font-size:26px}#brookView #bkNews{grid-template-columns:1fr}#brookView #bkNews .bk-news:first-of-type{display:flex}#brookView .bk-brow{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 34px}#brookView .bk-kv .k{width:76px}}
+@media(prefers-reduced-motion:reduce){#brookView *{transition:none!important;animation:none!important}}
+
 </style>
 <style id="office-design">
 .wt-icon{width:20px;height:20px;flex:none;vertical-align:middle}
@@ -1406,50 +1516,41 @@ body[data-view=ai] .ai-history { display:block; }
   </div>
 
   
-  <div class="brook" id="brookView" style="display:none">
-    <div class="brook-bar">
-      <button class="brook-back" id="brookHome" type="button" title="Back to start" aria-label="Back to start">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="brook-id">
-        <img class="brook-logo" id="brookLogo" alt="" referrerpolicy="no-referrer">
-        <div>
-          <div class="brook-name">Brookwood High School</div>
-          <div class="brook-sub">Snellville, GA · Gwinnett County</div>
-        </div>
-      </div>
-      <div class="brook-bar-right">
-        <span class="brook-upd" id="brookUpd"></span>
-        <button class="brook-refresh" id="brookRefresh" type="button" title="Refresh — pull the latest from Brookwood's sites">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          <span>Refresh</span>
-        </button>
-      </div>
+  <section class="brook brook-workspace" id="brookView" style="display:none" aria-label="Brookwood">
+  <header class="brook-bar">
+    <button class="brook-back" id="brookHome" type="button" aria-label="Back to home">‹</button>
+    <div class="brook-id">
+      <img class="brook-logo" id="brookLogo" alt="" referrerpolicy="no-referrer">
+      <div><h1 class="brook-name">Brookwood</h1><p class="brook-sub">High School</p></div>
     </div>
-    <div class="brook-tabs" id="brookTabs" role="tablist">
-      <button class="bk-tab on" data-bktab="today" type="button" role="tab">Today</button>
-      <button class="bk-tab" data-bktab="events" type="button" role="tab">Events</button>
-      <button class="bk-tab" data-bktab="sports" type="button" role="tab">Sports</button>
-      <button class="bk-tab" data-bktab="news" type="button" role="tab">News</button>
-      <button class="bk-tab" data-bktab="sched" type="button" role="tab">Schedule</button>
-      <button class="bk-tab" data-bktab="holidays" type="button" role="tab">Holidays</button>
+    <div class="brook-bar-right">
+      <span class="brook-upd" id="brookUpd" role="status"></span>
+      <a class="bk-site" href="https://brookwoodhs.gcpsk12.org/" target="_blank" rel="noopener noreferrer" aria-label="Official school website">School website <span aria-hidden="true">↗</span></a>
+      <button class="brook-refresh" id="brookRefresh" type="button" aria-label="Refresh school information" title="Refresh school information"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.1 8a8 8 0 0 1 13.8-1L20 12M4 12l1.1 5a8 8 0 0 0 13.8-1"/></svg><span>Refresh</span></button>
     </div>
-    <div class="brook-body" id="brookBody">
-      <div class="bk-state" id="brookState">
-        <div class="bk-dots"><span></span><span></span><span></span></div>
-        <div class="t">Loading live info from Brookwood's sites…</div>
-      </div>
-      <div class="brook-wrap" id="brookWrap" style="display:none">
-        <div id="bkToday" style="display:none"></div>
-        <div id="bkEvents" style="display:none"></div>
-        <div id="bkSports" style="display:none"></div>
-        <div id="bkNews" style="display:none"></div>
-        <div id="bkSched" style="display:none"></div>
-        <div id="bkHol" style="display:none"></div>
-        <div class="bk-footnote" id="bkFoot"></div>
-      </div>
+  </header>
+  <div class="brook-tabs" id="brookTabs" role="group" aria-label="Brookwood sections">
+    <button class="bk-tab on" data-bktab="today" type="button">Today</button>
+    <button class="bk-tab" data-bktab="events" type="button">Events</button>
+    <button class="bk-tab" data-bktab="sports" type="button">Sports</button>
+    <button class="bk-tab" data-bktab="news" type="button">News</button>
+    <button class="bk-tab" data-bktab="sched" type="button">Schedule</button>
+    <button class="bk-tab" data-bktab="holidays" type="button">Holidays</button>
+  </div>
+  <div class="brook-body" id="brookBody">
+    <div class="bk-state" id="brookState"><div class="bk-dots"><span></span><span></span><span></span></div><div class="t">Loading school information…</div></div>
+    <div class="brook-wrap" id="brookWrap" style="display:none">
+      <div class="bk-search-area"><label class="bk-search-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="bkSearch" type="search" placeholder="Search Brookwood" aria-label="Search Brookwood" autocomplete="off"></label><div id="bkSearchResults" class="bk-search-results" hidden></div></div>
+      <section id="bkToday" style="display:none"></section>
+      <section id="bkEvents" style="display:none"></section>
+      <section id="bkSports" style="display:none"></section>
+      <section id="bkNews" style="display:none"></section>
+      <section id="bkSched" style="display:none"></section>
+      <section id="bkHol" style="display:none"></section>
+      <footer class="bk-footnote" id="bkFoot"></footer>
     </div>
   </div>
+</section>
   <section class="beam chat-workspace" id="beamView" style="display:none" aria-label="Chat workspace">
   <div class="beam-body chat-body" id="beamBody">
     <section class="beam-pane chat-entry" id="beamIntro">
@@ -1659,6 +1760,7 @@ body[data-view=ai] .ai-history { display:block; }
 
 
 
+
   </main>
   <nav class="dock" id="dock" aria-label="Tools">
     <a class="rail-brand" href="#workspace" title="Webtool home" aria-label="Webtool home" onclick="document.getElementById('choiceHome').click(); return false;"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 17 6-13 6 13 5-17"/><path d="M13 7h6"/></svg></a>
@@ -1680,7 +1782,7 @@ body[data-view=ai] .ai-history { display:block; }
     </button>
     <button class="dock-item" id="choiceBrook" type="button" title="Brookwood High">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v6"/></svg>
-      <span class="dk-lab">Brookwood Hub</span>
+      <span class="dk-lab">Brookwood</span>
     </button>
     <button class="dock-item" id="choiceBeam" type="button" title="Chat">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 19.07a10 10 0 010-14.14"/></svg>
@@ -7050,108 +7152,157 @@ initStart();
     return c;
   }
 
+  var bkMonth = null, bkSelectedDay = "";
+  function bkLink(label, tab) {
+    var b = el("button", "bk-text-action", label);
+    b.type = "button";
+    b.addEventListener("click", function () { showTab(tab); $("brookBody").scrollTop = 0; });
+    return b;
+  }
+  function bkSection(title, body, action) {
+    var section = el("section", "bk-panel"), header = el("div", "bk-panel-head");
+    header.appendChild(el("h2", null, title));
+    if (action) header.appendChild(action);
+    section.append(header, body);
+    return section;
+  }
+  function bkDayNumber(key) {
+    return Date.UTC(+key.slice(0,4), +key.slice(5,7)-1, +key.slice(8,10)) / 86400000;
+  }
+  function bkDateKey(event) {
+    return event.startKey || (event.start ? etKey(event.start) : "");
+  }
+  function bkEventOn(event, key) {
+    var start = bkDateKey(event), end = event.endKey || (event.end ? etKey(event.end) : start);
+    return start === key || (event.allDay && start < key && end > key);
+  }
+  function bkDateLabel(key) {
+    var d = etDateLabel(key);
+    return d.wd + ", " + d.mo + " " + d.day;
+  }
   function renderToday() {
-    var box = $("bkToday");
+    var box = $("bkToday"), tk = todayKey(), p = etParts(), now = p.h * 60 + p.mi;
     box.textContent = "";
-    box.appendChild(pgHead(etLongDate(), etClock() + " ET"));
-
-    var tk = todayKey();
-    var p = etParts();
-
-    var hol = (state.district || []).filter(function (h) {
-      var t = holType(h.title);
-      return t && (t === "No school" || t === "Early release") &&
-        tk >= h.startKey && tk < (h.endKey || h.startKey);
-    })[0];
-    if (hol) {
-      var t = holType(hol.title);
-      var b = el("div", "bk-banner");
-      b.appendChild(el("span", null, t === "No school" ? "No school today" : "Early release today"));
-      b.appendChild(el("span", "s", cleanHolTitle(hol.title)));
-      box.appendChild(b);
+    var heading = el("div", "bk-day-heading");
+    heading.append(el("h2", null, "Today"), el("div", "bk-day-date", etLongDate() + " · " + etClock() + " ET"));
+    box.appendChild(heading);
+    var grid = el("div", "bk-dashboard"), primary = el("div", "bk-main-column"), side = el("div", "bk-side-column");
+    var holidays = (state.district || []).filter(function(h) { return isKeyDate(h.title) && bkDateKey(h); });
+    var holiday = holidays.find(function(h) { return bkEventOn(h, tk) && holType(h.title) === "No school"; });
+    var early = holidays.find(function(h) { return bkEventOn(h, tk) && holType(h.title) === "Early release"; });
+    var weekend = /^(Sat|Sun)/.test(new Intl.DateTimeFormat("en-US", {timeZone:TZ,weekday:"short"}).format(new Date()));
+    var bell = state.bell || fallbackBell(), rows = bell.rows || [], periods = rows.filter(function(r){return !r.lunch;});
+    var active = periods.find(function(r){return now >= r.s && now < r.e;}), next = periods.find(function(r){return now < r.s;});
+    var hero = el("section", "bk-current"), heroLabel = "School day", heroTitle = "No classes right now", heroSub = "";
+    if (holiday) { heroTitle = "No school today"; heroSub = cleanHolTitle(holiday.title); }
+    else if (weekend) { heroTitle = "It's the weekend"; heroSub = "No regular classes today."; }
+    else if (early) { heroTitle = "Early release"; heroSub = "Check the official schedule for today's adjusted times."; }
+    else if (active) { heroLabel = "Current period"; heroTitle = active.n; heroSub = fmtCountdown((active.e-now)*60000) + " remaining"; }
+    else if (next) { heroLabel = "Coming up"; heroTitle = next.n; heroSub = "Starts at " + fmtMin(next.s); }
+    else if (periods.length) { heroTitle = "Classes are finished"; heroSub = "School ended at " + fmtMin(periods[periods.length-1].e); }
+    hero.append(el("div", "bk-overline", heroLabel), el("div", "bk-current-title", heroTitle), el("p", "bk-current-sub", heroSub));
+    if (active && !holiday && !early && !weekend) {
+      var progress = document.createElement("progress"); progress.max = Math.max(1, active.e-active.s); progress.value = now-active.s; progress.setAttribute("aria-label", "Current period progress"); hero.appendChild(progress);
     }
-
-    var bell = state.bell || fallbackBell();
-    var rows = bell.rows;
-    var nowMin = p.h * 60 + p.mi;
-    var isWeekendET = false;
-    try {
-      isWeekendET = /^(Sat|Sun)/.test(new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date()));
-    } catch (e) {}
-
-    var bellNode = el("div", "bk-bell");
-    if (isWeekendET) {
-      bellNode.appendChild(el("div", "bk-empty", "It's the weekend — no bell schedule today."));
-    } else {
-      var periods = rows.filter(function (r) { return !r.lunch; });
-      var first = periods[0], last = periods[periods.length - 1];
-      var activeIdx = -1, nextIdx = -1;
-      rows.forEach(function (r, i) {
-        if (nowMin >= r.s && nowMin < r.e) activeIdx = i;
-        if (nextIdx < 0 && nowMin < r.s) nextIdx = i;
-      });
-      rows.forEach(function (r, i) {
-        var row = el("div", "bk-brow" + (r.lunch ? " lunch" : ""));
-        if (activeIdx === i) row.className += " now";
-        else if (nextIdx === i) row.className += " next";
-        else if (nowMin >= r.e) row.className += " past";
-        row.appendChild(el("span", "n", r.n));
-        row.appendChild(el("span", "tt", fmtMin(r.s) + " – " + fmtMin(r.e)));
-        var st = el("span", "st");
-        if (activeIdx === i) st.textContent = "Now · " + fmtCountdown((r.e - nowMin) * 60000) + " left";
-        else if (nextIdx === i) st.textContent = "in " + fmtCountdown((r.s - nowMin) * 60000);
-        row.appendChild(st);
-        bellNode.appendChild(row);
-      });
-      if (first && nowMin < first.s) {
-        bellNode.appendChild(el("div", "bk-note",
-          "School starts at " + fmtMin(first.s) + " — " + fmtCountdown((first.s - nowMin) * 60000) + " from now."));
-      } else if (last && nowMin >= last.e) {
-        bellNode.appendChild(el("div", "bk-note",
-          "The school day is over — it ended at " + fmtMin(last.e) + "."));
-      }
-    }
-    box.appendChild(card("Bell schedule", bellNode));
-
-    var todaySchool = (state.events || []).filter(function (e) {
-      return !e.athl && (e.startKey === tk || (e.allDay && tk >= e.startKey && tk < e.endKey));
+    primary.appendChild(hero);
+    var timeline = el("div", "bk-bell");
+    if (holiday || weekend) timeline.appendChild(el("p","bk-empty","No regular bell schedule today."));
+    else if (early) timeline.appendChild(el("p","bk-empty","Today's schedule may differ from the regular bell times."));
+    else rows.forEach(function(r) {
+      var row = el("div","bk-brow" + (r === active ? " now" : r === next ? " next" : now >= r.e ? " past" : "") + (r.lunch ? " lunch" : ""));
+      row.append(el("span","n",r.n),el("span","tt",fmtMin(r.s) + " – " + fmtMin(r.e)),el("span","st",r === active ? "Now" : r === next ? "Next" : ""));
+      timeline.appendChild(row);
     });
-    var evNode = el("div");
-    if (todaySchool.length) todaySchool.forEach(function (e) { evNode.appendChild(evRow(e)); });
-    else evNode.appendChild(el("div", "bk-empty", "Nothing on the school calendar today."));
-    box.appendChild(card("Today's events", evNode));
-
-    var todayGames = (state.events || []).filter(function (e) { return e.athl && e.startKey === tk; });
-    var gNode = el("div");
-    if (todayGames.length) todayGames.forEach(function (e) { gNode.appendChild(evRow(e, { sport: true })); });
-    else gNode.appendChild(el("div", "bk-empty", "No games scheduled today."));
-    box.appendChild(card("Today's games", gNode));
+    primary.appendChild(bkSection("Bell schedule",timeline,bkLink("Full schedule","sched")));
+    var upcoming = holidays.filter(function(h){return holType(h.title)==="No school" && bkDateKey(h)>tk;}).sort(function(a,b){return bkDateKey(a).localeCompare(bkDateKey(b));})[0];
+    var countdown = el("div","bk-countdown");
+    if (upcoming) {
+      countdown.append(el("div","bk-count-number",String(bkDayNumber(bkDateKey(upcoming))-bkDayNumber(tk))),el("div","bk-count-unit","calendar days"),el("div","bk-count-name",cleanHolTitle(upcoming.title)),el("div","bk-count-date",bkDateLabel(bkDateKey(upcoming))));
+    } else countdown.appendChild(el("p","bk-empty","No upcoming break available."));
+    side.appendChild(bkSection("Next day off",countdown,bkLink("All dates","holidays")));
+    var events = (state.events || []).filter(function(e){return bkEventOn(e,tk);});
+    function agenda(title, list, tab, sports) {
+      var body=el("div");
+      if(list.length) list.forEach(function(e){body.appendChild(evRow(e,{sport:sports}));});
+      else body.appendChild(el("p","bk-empty",sports?"No games today.":"No events today."));
+      side.appendChild(bkSection(title,body,bkLink("View all",tab)));
+    }
+    agenda("Today's events",events.filter(function(e){return !e.athl;}),"events",false);
+    agenda("Today's games",events.filter(function(e){return e.athl;}),"sports",true);
+    grid.append(primary,side); box.appendChild(grid);
+    var latest=el("div","bk-latest");
+    (state.news||[]).slice(0,3).forEach(function(n){
+      var item=el(n.url?"a":"div","bk-latest-item");
+      if(n.url){item.href=n.url;item.target="_blank";item.rel="noopener noreferrer";}
+      item.appendChild(el("strong",null,n.title));
+      if(n.summary)item.appendChild(el("p",null,n.summary));
+      latest.appendChild(item);
+    });
+    if(!latest.childNodes.length)latest.appendChild(el("p","bk-empty",state.announce?"Announcements are available on the News page.":"No news available."));
+    box.appendChild(bkSection("Latest news",latest,bkLink("All news","news")));
   }
 
   function renderEvents() {
-    var box = $("bkEvents");
-    box.textContent = "";
-    var tk = todayKey();
-    var list = (state.events || []).filter(function (e) {
-      return !e.athl && (e.endKey ? e.endKey >= tk : e.startKey >= tk);
-    }).slice(0, 80);
-    if (!list.length) {
-      box.appendChild(pgHead("Upcoming events", "From the Brookwood calendar"));
-      box.appendChild(card(null, el("div", "bk-empty", "No upcoming school events on the calendar right now.")));
-      return;
+    var box=$("bkEvents"), tk=todayKey();
+    box.textContent="";
+    if(!bkMonth)bkMonth=new Date(Date.UTC(+tk.slice(0,4),+tk.slice(5,7)-1,1));
+    var events=(state.events||[]).filter(function(e){return !e.athl && bkDateKey(e);});
+    box.appendChild(pgHead("Events","School calendar"));
+    var layout=el("div","bk-calendar-layout"), calendar=el("section","bk-calendar"), top=el("div","bk-calendar-head");
+    var prev=el("button","bk-calendar-arrow","‹"), next=el("button","bk-calendar-arrow","›");
+    prev.type=next.type="button";prev.setAttribute("aria-label","Previous month");next.setAttribute("aria-label","Next month");
+    function shift(n){bkMonth=new Date(Date.UTC(bkMonth.getUTCFullYear(),bkMonth.getUTCMonth()+n,1));bkSelectedDay="";renderEvents();}
+    prev.onclick=function(){shift(-1);};next.onclick=function(){shift(1);};
+    top.append(prev,el("h2",null,new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(bkMonth)),next);
+    calendar.appendChild(top);
+    var days=el("div","bk-calendar-days");
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(s){days.appendChild(el("span","bk-weekday",s));});
+    var y=bkMonth.getUTCFullYear(),m=bkMonth.getUTCMonth(),offset=bkMonth.getUTCDay(),length=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    for(var i=0;i<offset;i++)days.appendChild(el("span"));
+    for(var d=1;d<=length;d++){
+      (function(day){
+        var key=new Date(Date.UTC(y,m,day)).toISOString().slice(0,10);
+        var count=events.filter(function(e){return bkEventOn(e,key);}).length;
+        var b=el("button","bk-day"+(key===tk?" is-today":"")+(key===bkSelectedDay?" selected":""),String(day));b.type="button";
+        b.setAttribute("aria-label",bkDateLabel(key)+", "+count+" events");b.setAttribute("aria-pressed",String(key===bkSelectedDay));
+        if(count)b.appendChild(el("small",null,String(count)));
+        b.onclick=function(){bkSelectedDay=bkSelectedDay===key?"":key;renderEvents();};days.appendChild(b);
+      })(d);
     }
-    box.appendChild(pgHead("Upcoming events",
-      list.length + " scheduled · straight from the Brookwood calendar"));
-    var byDay = [];
-    var lastKey = "";
-    list.forEach(function (e) {
-      if (e.startKey !== lastKey) {
-        lastKey = e.startKey;
-        byDay.push({ key: e.startKey, rows: [] });
-      }
-      byDay[byDay.length - 1].rows.push(evRow(e));
+    calendar.appendChild(days);
+    var agenda=el("section","bk-agenda"), bar=el("div","bk-panel-head");
+    bar.appendChild(el("h2",null,bkSelectedDay?bkDateLabel(bkSelectedDay):"Upcoming"));
+    if(bkSelectedDay){var reset=el("button","bk-text-action","All upcoming");reset.type="button";reset.onclick=function(){bkSelectedDay="";renderEvents();};bar.appendChild(reset);}
+    agenda.appendChild(bar);
+    var list=events.filter(function(e){return bkSelectedDay?bkEventOn(e,bkSelectedDay):(e.endKey||bkDateKey(e))>=tk;}).sort(function(a,b){return a.start-b.start;}).slice(0,80);
+    if(!list.length)agenda.appendChild(el("p","bk-empty","No scheduled events."));
+    var key="";
+    list.forEach(function(e){var k=bkDateKey(e);if(!bkSelectedDay&&k!==key){key=k;agenda.appendChild(el("h3","bk-agenda-date",bkDateLabel(k)));}agenda.appendChild(evRow(e));});
+    layout.append(calendar,agenda);box.appendChild(layout);
+  }
+
+  function bkSearchRender() {
+    var input=$("bkSearch"), results=$("bkSearchResults");
+    if(!input||!results)return;
+    var query=input.value.trim().toLowerCase();results.textContent="";results.hidden=!query;
+    if(!query||!state)return;
+    var entries=[];
+    (state.events||[]).forEach(function(e){entries.push({title:e.title,sub:e.athl?"Sports":"Events",tab:e.athl?"sports":"events",day:bkDateKey(e)});});
+    (state.news||[]).forEach(function(n){entries.push({title:n.title,sub:"News",tab:"news",url:n.url});});
+    (state.district||[]).forEach(function(h){entries.push({title:h.title,sub:"Holidays",tab:"holidays"});});
+    (state.bell&&state.bell.rows||[]).forEach(function(r){entries.push({title:r.n,sub:"Schedule",tab:"sched"});});
+    var matches=entries.filter(function(e){return (e.title+" "+e.sub).toLowerCase().includes(query);}).slice(0,20);
+    if(!matches.length){results.appendChild(el("p","bk-empty","No matching school information."));return;}
+    matches.forEach(function(e){
+      var b=el("button","bk-search-result");b.type="button";b.append(el("span",null,e.title),el("small",null,e.sub));
+      b.onclick=function(){
+        input.value="";results.hidden=true;
+        if(e.tab==="events"&&e.day){bkSelectedDay=e.day;bkMonth=new Date(Date.UTC(+e.day.slice(0,4),+e.day.slice(5,7)-1,1));renderEvents();}
+        showTab(e.tab);$("brookBody").scrollTop=0;
+        if(e.tab!=="events"){var ids={news:"bkNews",sports:"bkSports",holidays:"bkHol",sched:"bkSched"};var target=Array.from($(ids[e.tab]).querySelectorAll(".bk-news,.bk-evrow,.bk-hrow,tr")).find(function(n){return n.textContent.toLowerCase().includes(e.title.toLowerCase());});if(target)target.scrollIntoView({block:"nearest"});}
+      };
+      results.appendChild(b);
     });
-    byDay.forEach(function (g) { box.appendChild(dateCard(g.key, g.rows, "events")); });
   }
 
   function renderSports() {
@@ -7414,11 +7565,12 @@ initStart();
     renderHol();
     renderFoot();
     renderUpd();
+    bkSearchRender();
     showTab(curTab, true);
   }
   function renderFoot() {
     $("bkFoot").textContent =
-      "Live from brookwoodhs.gcpsk12.org and gcpsk12.org · pulled fresh every time you open this";
+      "Sources: Brookwood High School and GCPS. Last successful refresh is shown above.";
   }
   function renderUpd() {
     var u = $("brookUpd");
@@ -7480,7 +7632,6 @@ initStart();
     renderUpd();
     if (curTab === "today") {
       renderToday();
-      return;
     }
     if (Date.now() - state.ts > FRESH_MS && !fetching) fetchAll();
   }
@@ -7501,6 +7652,8 @@ initStart();
   }
 
   function bkStart() {
+    $("bkSearch").addEventListener("input", bkSearchRender);
+    $("bkSearch").addEventListener("keydown", function(e){if(e.key==="Escape"){this.value="";bkSearchRender();}});
     var logo = $("brookLogo");
     if (logo) {
       logo.src = LOGO;
@@ -16680,13 +16833,13 @@ var RELAY_TTL_MS = (window.__LB_RELAY_TTL_MS || 240000); /* v74.3: a silent rela
     {id:'choiceChecker',name:'Link checker',desc:'Find available links from the latest posts.',group:'Links'},
     {id:'choiceTest',name:'Link tester',desc:'Check one address or a whole list of links.',group:'Links'},
     {id:'choiceMovies',name:'Movies & series',desc:'Find something to watch. Pick up where you left off.',group:'Explore'},
-    {id:'choiceBrook',name:'Brookwood Hub',desc:'Your day, events, news, and school schedule.',group:'Explore'},
+    {id:'choiceBrook',name:'Brookwood',desc:'Your day, events, news, and school schedule.',group:'Explore'},
     {id:'choiceBeam',name:'Chat',desc:'Stay in touch, share files, and start a conversation.',group:'Connect'},
     {id:'choiceAI',name:'AI assistant',desc:'Create, research, write, and work with your files.',group:'Create'},
     {id:'choiceDocuments',name:'Documents',desc:'Open documents and presentations in a dedicated workspace.',group:'Create'},
     {id:'choiceGust',name:'Browser',desc:'Open your browser in a separate workspace.',group:'Explore'}
   ];
-  var names = {start:'Home',checker:'Link checker',test:'Link tester',movies:'Movies & series',brook:'Brookwood Hub',beam:'Chat',ai:'AI assistant',documents:'Documents'};
+  var names = {start:'Home',checker:'Link checker',test:'Link tester',movies:'Movies & series',brook:'Brookwood',beam:'Chat',ai:'AI assistant',documents:'Documents'};
   var $ = function (id) { return document.getElementById(id); };
   function node(tag,cls,text) { var n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n; }
   function sidebar(title,cls) { var side=node('aside','context-sidebar '+(cls||''));side.setAttribute('aria-label',title);side.appendChild(node('h2','context-title',title));return side; }
