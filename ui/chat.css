@@ -30,7 +30,7 @@
 .beam-avpick { display:grid; place-items:center; width:56px; height:56px; flex:none; background:var(--control-bg); border-radius:12px; overflow:hidden; }
 .beam-avpick .bp-av { width:40px; height:40px; }
 .chat-room { flex:1; min-height:0; min-width:0; display:grid; grid-template-columns:216px minmax(0,1fr); }
-.chat-conversations { min-height:0; min-width:0; display:flex; flex-direction:column; background:#181818; border-right:1px solid var(--control-border); padding:16px 12px; }
+.chat-conversations { min-height:0; min-width:0; display:flex; flex-direction:column; background:#1c222c; border-right:1px solid var(--control-border); padding:16px 12px; }
 .chat-conversation-heading { padding:0 8px 16px; }
 .chat-conversation-heading h2 { font-size:16px; font-weight:600; }
 .chat-thread-list { display:flex; flex-direction:column; gap:4px; flex:1; min-height:0; overflow:auto; }
@@ -83,7 +83,7 @@
 .bm-stime { color:var(--faint);font-size:12px; }
 .chat-message { position:relative; display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:12px; row-gap:4px; flex:none; width:100%; min-width:0; padding:10px 12px; border-radius:10px; }
 .chat-message.grp { padding-top:2px; padding-bottom:4px; }
-.chat-message:hover,.chat-message:focus-within { background:#181818; }
+.chat-message:hover,.chat-message:focus-within { background:#1c222c; }
 .chat-message.ment,.chat-message.flash { background:var(--accent-soft); box-shadow:inset 2px 0 var(--accent); }
 .chat-message.nohit,.chat-message.filt { display:none; }
 .chat-avatar-slot { grid-column:1; grid-row:1; }
@@ -143,7 +143,7 @@
 .bm-menu-rx { display:flex; gap:4px; flex-wrap:wrap; padding-bottom:8px; border-bottom:1px solid var(--control-border); margin-bottom:4px; }
 .beam-mepop { top:72px; right:16px; }
 .bm-jump { position:absolute; right:20px; bottom:132px; z-index:5; padding:8px 12px; border-radius:10px; background:var(--surface); border:1px solid var(--control-border); color:var(--ink); font-size:13px; }
-.beam-drop { display:none; position:absolute; inset:8px; z-index:70; border:2px dashed var(--accent); background:#212121f0; border-radius:16px; place-items:center; color:var(--ink); pointer-events:none; }
+.beam-drop { display:none; position:absolute; inset:8px; z-index:70; border:2px dashed var(--accent); background:#232b36f0; border-radius:16px; place-items:center; color:var(--ink); pointer-events:none; }
 .beam-drop.over { display:grid; }
 .beam-trlist:not(:empty) { display:grid; gap:8px; margin:0 0 8px; max-height:120px; overflow:auto; }
 .bm-tr { padding:10px 12px; border:1px solid var(--control-border); border-radius:10px; }
@@ -166,7 +166,7 @@
 .beam-card.pw { max-height:90dvh; overflow:auto; }
 .beam-card.pw .beam-lab { font-size:20px; font-weight:600; }
 .bm-lb { cursor:zoom-out; } .bm-lb img { max-width:95vw; max-height:90dvh; object-fit:contain; }
-.bm-drawer { position:fixed; z-index:95; top:var(--shell-header); bottom:0; right:0; width:min(340px,100vw); display:flex; flex-direction:column; min-height:0; background:#181818; border-left:1px solid var(--control-border); }
+.bm-drawer { position:fixed; z-index:95; top:var(--shell-header); bottom:0; right:0; width:min(340px,100vw); display:flex; flex-direction:column; min-height:0; background:#1c222c; border-left:1px solid var(--control-border); }
 .bm-dhead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; border-bottom:1px solid var(--control-border); }
 .bm-dtitle { font-size:16px; font-weight:600; }
 .bm-dscroll { min-height:0; overflow:auto; padding:16px; }
@@ -191,12 +191,12 @@
 .bm-fvbody { flex:1; min-height:0; overflow:auto; padding:16px; }
 .bm-fvbody.is-img { display:grid;place-items:center; } .bm-fvimg { max-width:100%;max-height:100%;object-fit:contain; }
 .bm-fvframe { width:100%;height:100%;border:0;background:white; } .bm-fvload { padding:24px;text-align:center;color:var(--ink-soft); }
-.bm-docx { background:white; color:#242424; max-width:850px; margin:auto; padding:54px; border-radius:4px; font:15px/1.7 Georgia,serif; box-shadow:var(--shadow); }
+.bm-docx { background:white; color:#252e3a; max-width:850px; margin:auto; padding:54px; border-radius:4px; font:15px/1.7 Georgia,serif; box-shadow:var(--shadow); }
 .bm-dp { margin:0 0 12px; white-space:pre-wrap; } .bm-dempty { min-height:1em; } .bm-dh1 { font-size:30px; margin:24px 0 14px; line-height:1.25; } .bm-dh2 { font-size:23px; margin:22px 0 12px; } .bm-dh3 { font-size:18px; margin:20px 0 10px; }
-.bm-dtbl,.bm-pptbl { border-collapse:collapse; width:100%; margin:16px 0; } .bm-dtd,.bm-pptbl td { border:1px solid #ccc; padding:10px; } .bm-dlink { color:#245b9b; } .bm-dimg { display:block; margin:16px auto; } .bm-dli { margin-left:24px; } .bm-dquote { padding-left:18px; border-left:3px solid #aaa; color:#555; } .bm-dcenter { text-align:center; } .bm-dright { text-align:right; } .bm-dstrike { text-decoration:line-through; } .bm-dcode { font:13px/1.6 Consolas,monospace; background:#eee; padding:12px; white-space:pre-wrap; } .bm-dcall { background:#f3f3f3; padding:14px; border-left:3px solid #888; } .bm-dpgbrk { border-top:1px dashed #bbb; margin:30px 0; }
+.bm-dtbl,.bm-pptbl { border-collapse:collapse; width:100%; margin:16px 0; } .bm-dtd,.bm-pptbl td { border:1px solid #ccc; padding:10px; } .bm-dlink { color:#245b9b; } .bm-dimg { display:block; margin:16px auto; } .bm-dli { margin-left:24px; } .bm-dquote { padding-left:18px; border-left:3px solid #aab5c4; color:#555; } .bm-dcenter { text-align:center; } .bm-dright { text-align:right; } .bm-dstrike { text-decoration:line-through; } .bm-dcode { font:13px/1.6 Consolas,monospace; background:#eee; padding:12px; white-space:pre-wrap; } .bm-dcall { background:#f3f3f3; padding:14px; border-left:3px solid #888; } .bm-dpgbrk { border-top:1px dashed #bbb; margin:30px 0; }
 .bm-pp { display:flex; height:100%; flex-direction:column; } .bm-ppbar { display:flex; gap:12px; align-items:center; padding:10px; } .bm-ppnav { display:flex; gap:10px; } .bm-ppnav button,.bm-ppnotesbtn { padding:7px 10px; border:1px solid var(--line); border-radius:8px; } .bm-ppcnt { color:var(--muted); font-size:12px; flex:1; }
-.bm-ppmain { flex:1; overflow:auto; min-height:0; display:grid; place-items:center; padding:20px; } .bm-ppfit { position:relative; } .bm-ppstage { position:relative; transform-origin:top left; } .bm-ppslide { position:relative; overflow:hidden; background:white; color:#222; } .bm-ppbox { position:absolute; overflow:hidden; } .bm-pptx { height:100%; width:100%; } .bm-ppline { white-space:pre-wrap; } .bm-ppbul { display:flex; gap:.4em; } .bm-ppblank { min-height:1em; } .bm-ppimg { width:100%; height:100%; object-fit:contain; } .bm-ppimgmiss,.bm-ppmiss { display:grid; place-items:center; width:100%; height:100%; background:#ddd; color:#555; font-size:12px; }
-.bm-ppstrip { display:flex; gap:12px; padding:12px; overflow:auto; flex:none; } .bm-ppthumb { flex:none; padding:4px; border:1px solid var(--line); border-radius:8px; } .bm-ppthumb.on { border-color:#aaa; } .bm-ppthumb img { height:70px; width:auto; } .bm-ppnotes { padding:20px; background:#242424; color:var(--ink-soft); font-size:13px; }
+.bm-ppmain { flex:1; overflow:auto; min-height:0; display:grid; place-items:center; padding:20px; } .bm-ppfit { position:relative; } .bm-ppstage { position:relative; transform-origin:top left; } .bm-ppslide { position:relative; overflow:hidden; background:white; color:#252d39; } .bm-ppbox { position:absolute; overflow:hidden; } .bm-pptx { height:100%; width:100%; } .bm-ppline { white-space:pre-wrap; } .bm-ppbul { display:flex; gap:.4em; } .bm-ppblank { min-height:1em; } .bm-ppimg { width:100%; height:100%; object-fit:contain; } .bm-ppimgmiss,.bm-ppmiss { display:grid; place-items:center; width:100%; height:100%; background:#ddd; color:#555; font-size:12px; }
+.bm-ppstrip { display:flex; gap:12px; padding:12px; overflow:auto; flex:none; } .bm-ppthumb { flex:none; padding:4px; border:1px solid var(--line); border-radius:8px; } .bm-ppthumb.on { border-color:#aab5c4; } .bm-ppthumb img { height:70px; width:auto; } .bm-ppnotes { padding:20px; background:#252e3a; color:var(--ink-soft); font-size:13px; }
 @media(max-width:1000px) { .chat-room { grid-template-columns:176px minmax(0,1fr); } .chat-room-actions .beam-people { display:none; } }
 @media(max-width:800px) {
  .chat-room { display:flex; flex-direction:column; }

@@ -37,3 +37,7 @@
 #testView .test-err{background:var(--control-bg);border-radius:6px;padding:10px;margin-top:12px}
 @media(max-width:1000px){#testView .tester-workspace{padding:24px}#testView .tester-layout{grid-template-columns:minmax(0,1fr)}#testView .tester-results-panel{min-height:200px}#testView .tester-empty{min-height:144px}}
 @media(max-width:640px){#testView .tester-workspace{padding:20px 14px 32px}#testView .tester-heading{margin-bottom:20px}#testView .tester-input-panel,#testView .tester-results-panel{padding:14px}#testView .tester-input-footer{align-items:flex-start}#testView .t-input{font-size:16px}#testView h1{font-size:23px}}
+
+#testView .tester-heading>div{display:none}
+#testView .tester-heading{margin:0 0 12px;min-height:0;justify-content:flex-end}
+#testView .tester-heading:has(.tester-network:empty){display:none}

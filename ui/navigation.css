@@ -1,5 +1,5 @@
 :root {
-  --shell-nav:224px; --shell-header:56px; --shell-mobile-nav:64px;
+  --shell-nav:224px; --shell-header:0px; --shell-mobile-nav:64px;
   --shell-border:var(--control-border);
 }
 body.nav-collapsed { --shell-nav:68px; }
@@ -18,7 +18,7 @@ body.nav-collapsed { --shell-nav:68px; }
 .workspace-sidebar {
   position:fixed; inset:0 auto 0 0; width:var(--shell-nav);
   display:flex; flex-direction:column; gap:12px; padding:12px 10px;
-  background:#181818; border-right:1px solid var(--control-border);
+  background:#1c222c; border-right:1px solid var(--control-border);
   overflow-y:auto; overflow-x:hidden; z-index:35; scrollbar-width:thin;
 }
 .nav-brand-row { display:flex; align-items:center; gap:4px; min-height:40px; padding:0 4px; flex:none; }
@@ -54,7 +54,7 @@ body.nav-collapsed { --shell-nav:68px; }
 .nav-collapsed .workspace-nav { gap:12px; }
 @media(max-width:800px) and (min-width:641px) { :root { --shell-nav:196px; } body.nav-collapsed { --shell-nav:68px; } }
 @media(max-width:640px) {
-  :root { --shell-nav:0px; --shell-header:56px; --shell-mobile-nav:64px; }
+  :root { --shell-nav:0px; --shell-header:0px; --shell-mobile-nav:64px; }
   .app-header { left:0; padding:0 16px; }
   .workspace { left:0; bottom:calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom)); }
   .workspace-sidebar { display:none; }
@@ -63,7 +63,7 @@ body.nav-collapsed { --shell-nav:68px; }
     height:calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom));
     display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); align-items:center; gap:0;
     padding:8px 6px calc(8px + env(safe-area-inset-bottom));
-    background:#181818; border-top:1px solid var(--control-border); overflow:visible;
+    background:#1c222c; border-top:1px solid var(--control-border); overflow:visible;
   }
   body > .workspace-nav .nav-group { display:contents; }
   body > .workspace-nav .nav-label,body > .workspace-nav .nav-group-label { display:none; }
@@ -78,3 +78,7 @@ body.nav-collapsed { --shell-nav:68px; }
   body > .workspace-nav { grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:40px; gap:4px; padding:6px 10px calc(6px + env(safe-area-inset-bottom)); }
   body > .workspace-nav .nav-item { height:40px; min-height:40px; }
 }
+
+.app-header{display:none}
+.workspace{top:env(safe-area-inset-top,0px)}
+.workspace-sidebar,.workspace{border-color:var(--line-soft)}
