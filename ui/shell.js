@@ -9,13 +9,13 @@
     {id:'choiceChecker',name:'Link checker',desc:'Find available links from the latest posts.',group:'Links'},
     {id:'choiceTest',name:'Link tester',desc:'Check one address or a whole list of links.',group:'Links'},
     {id:'choiceMovies',name:'Movies & series',desc:'Find something to watch. Pick up where you left off.',group:'Explore'},
-    {id:'choiceBrook',name:'Brookwood Hub',desc:'Your day, events, news, and school schedule.',group:'Explore'},
+    {id:'choiceBrook',name:'Brookwood',desc:'Your day, events, news, and school schedule.',group:'Explore'},
     {id:'choiceBeam',name:'Chat',desc:'Stay in touch, share files, and start a conversation.',group:'Connect'},
     {id:'choiceAI',name:'AI assistant',desc:'Create, research, write, and work with your files.',group:'Create'},
     {id:'choiceDocuments',name:'Documents',desc:'Open documents and presentations in a dedicated workspace.',group:'Create'},
     {id:'choiceGust',name:'Browser',desc:'Open your browser in a separate workspace.',group:'Explore'}
   ];
-  var names = {start:'Home',checker:'Link checker',test:'Link tester',movies:'Movies & series',brook:'Brookwood Hub',beam:'Chat',ai:'AI assistant',documents:'Documents'};
+  var names = {start:'Home',checker:'Link checker',test:'Link tester',movies:'Movies & series',brook:'Brookwood',beam:'Chat',ai:'AI assistant',documents:'Documents'};
   var $ = function (id) { return document.getElementById(id); };
   function node(tag,cls,text) { var n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n; }
   function sidebar(title,cls) { var side=node('aside','context-sidebar '+(cls||''));side.setAttribute('aria-label',title);side.appendChild(node('h2','context-title',title));return side; }

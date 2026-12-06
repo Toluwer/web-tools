@@ -1,0 +1,35 @@
+<section class="brook brook-workspace" id="brookView" style="display:none" aria-label="Brookwood">
+  <header class="brook-bar">
+    <button class="brook-back" id="brookHome" type="button" aria-label="Back to home">‹</button>
+    <div class="brook-id">
+      <img class="brook-logo" id="brookLogo" alt="" referrerpolicy="no-referrer">
+      <div><h1 class="brook-name">Brookwood</h1><p class="brook-sub">High School</p></div>
+    </div>
+    <div class="brook-bar-right">
+      <span class="brook-upd" id="brookUpd" role="status"></span>
+      <a class="bk-site" href="https://brookwoodhs.gcpsk12.org/" target="_blank" rel="noopener noreferrer" aria-label="Official school website">School website <span aria-hidden="true">↗</span></a>
+      <button class="brook-refresh" id="brookRefresh" type="button" aria-label="Refresh school information" title="Refresh school information"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.1 8a8 8 0 0 1 13.8-1L20 12M4 12l1.1 5a8 8 0 0 0 13.8-1"/></svg><span>Refresh</span></button>
+    </div>
+  </header>
+  <div class="brook-tabs" id="brookTabs" role="group" aria-label="Brookwood sections">
+    <button class="bk-tab on" data-bktab="today" type="button">Today</button>
+    <button class="bk-tab" data-bktab="events" type="button">Events</button>
+    <button class="bk-tab" data-bktab="sports" type="button">Sports</button>
+    <button class="bk-tab" data-bktab="news" type="button">News</button>
+    <button class="bk-tab" data-bktab="sched" type="button">Schedule</button>
+    <button class="bk-tab" data-bktab="holidays" type="button">Holidays</button>
+  </div>
+  <div class="brook-body" id="brookBody">
+    <div class="bk-state" id="brookState"><div class="bk-dots"><span></span><span></span><span></span></div><div class="t">Loading school information…</div></div>
+    <div class="brook-wrap" id="brookWrap" style="display:none">
+      <div class="bk-search-area"><label class="bk-search-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="bkSearch" type="search" placeholder="Search Brookwood" aria-label="Search Brookwood" autocomplete="off"></label><div id="bkSearchResults" class="bk-search-results" hidden></div></div>
+      <section id="bkToday" style="display:none"></section>
+      <section id="bkEvents" style="display:none"></section>
+      <section id="bkSports" style="display:none"></section>
+      <section id="bkNews" style="display:none"></section>
+      <section id="bkSched" style="display:none"></section>
+      <section id="bkHol" style="display:none"></section>
+      <footer class="bk-footnote" id="bkFoot"></footer>
+    </div>
+  </div>
+</section>
