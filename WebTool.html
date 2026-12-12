@@ -561,8 +561,9 @@ html[data-wt-boot] body{visibility:hidden;}
 
 #container .checker-header{display:none;}
 
-#brookView{min-width:0;min-height:0;color:var(--ink);background:var(--bg);justify-content:center}
-#brookView .brook-content{display:flex;flex:0 1 1024px;flex-direction:column;gap:0;width:100%;max-width:1024px;height:100%;margin:0 auto;padding:24px 24px 0;min-width:0;min-height:0}
+body[data-view="brook"] #workspace{overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+#brookView{min-width:0;min-height:100%;height:auto;color:var(--ink);background:var(--bg);justify-content:center}
+#brookView .brook-content{display:flex;flex:0 1 1024px;flex-direction:column;gap:0;width:100%;max-width:1024px;height:auto;margin:0 auto;padding:24px 24px 0;min-width:0;min-height:0}
 #brookView .school-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:none;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:11px}
 #brookView .brook-bar{display:flex;align-items:center;gap:6px;min-width:0;position:relative;z-index:2;flex:0 1 290px}
 #brookView .brook-id,#brookView .brook-back{display:none}
@@ -572,19 +573,19 @@ html[data-wt-boot] body{visibility:hidden;}
 #brookView .bk-site:hover{text-decoration:underline}
 #brookView .brook-refresh[data-ui-button]{width:36px;height:36px;padding:0;flex:none}
 #brookView .school-navigation{flex:1 1 auto;min-width:0;background:transparent;border:0;border-radius:0;padding:0!important;box-shadow:none}
-#brookView .brook-tabs{display:flex;gap:3px;align-items:center;min-width:0;flex-wrap:wrap}
+#brookView .brook-tabs{display:flex;gap:3px;align-items:center;min-width:0;flex-wrap:wrap;overflow:visible}
 #brookView .bk-tab[data-ui-button]{position:relative;flex:none;min-height:34px;height:34px;padding:0 11px;border:0;border-radius:7px;background:transparent;color:var(--ink-soft);font-weight:500;font-size:13px}
 #brookView .bk-tab[data-ui-button]:hover{background:var(--control-hover);color:var(--ink)}
 #brookView .bk-tab[data-ui-button].on{background:var(--accent-soft);color:var(--selected-ink);font-weight:600}
 #brookView .bk-tab.on::after{display:none}
-#brookView .brook-body{flex:1;min-width:0;min-height:0;overflow:auto;padding:20px 1px 32px}
+#brookView .brook-body{flex:1;min-width:0;min-height:0;overflow:visible;padding:20px 1px 32px}
 #brookView .brook-wrap{min-width:0}
 #brookView .brook-wrap>section{min-width:0}
 #brookView .brook-wrap>section>*+*{margin-top:16px}
 #brookView .bk-search-area{position:relative;min-width:0;width:100%;max-width:400px}
 #brookView .bk-search-box{display:block;min-width:0}
 #brookView .bk-search-box input[data-ui-field]{width:100%;height:34px;padding:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font-size:13px}
-#brookView .bk-search-results{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:20;max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-raised);padding:5px}
+#brookView .bk-search-results{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:20;max-height:300px;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;padding-inline-end:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-raised);padding:5px 8px 5px 5px}
 #brookView .bk-search-result{display:flex;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:10px;border-radius:6px}
 #brookView .bk-search-result:hover{background:var(--control-hover)}
 #brookView .bk-search-result small{color:var(--ink-soft);flex:none}
@@ -684,7 +685,7 @@ html[data-wt-boot] body{visibility:hidden;}
 #brookView .bk-empty,#brookView .bk-note{font-size:13px;color:var(--ink-soft);line-height:1.5;padding:10px 0}
 #brookView .bk-footnote{font-size:11px;color:var(--ink-soft);padding:8px 0;margin-top:16px}
 @media(max-width:820px){
-#brookView .brook-content{flex:0 1 auto;max-width:680px;height:auto;padding:12px 12px 0}
+#brookView .brook-content{flex:0 1 auto;max-width:680px;height:auto;padding:12px 16px 0}
 #brookView .school-toolbar{flex-direction:column;align-items:stretch;gap:4px;padding:5px}
 #brookView .school-navigation{order:2}
 #brookView .brook-bar{order:1;flex:auto;padding:3px}
@@ -2644,6 +2645,7 @@ progress[data-ui-progress]:indeterminate::-moz-progress-bar {
     <div class="bm-fv" id="beamFv" hidden></div>
   </div>
 </section>
+
 
 
 
@@ -8105,7 +8107,7 @@ initStart();
     var b = handle ? handle.element : el("button", null, label);
     b.classList.add("bk-text-action");
     b.type = "button";
-    b.addEventListener("click", function () { showTab(tab); $("brookBody").scrollTop = 0; });
+    b.addEventListener("click", function () { showTab(tab); $("workspace").scrollTop = 0; });
     return b;
   }
   function bkSection(title, body, action) {
@@ -8252,7 +8254,7 @@ initStart();
       b.onclick=function(){
         input.value="";results.hidden=true;
         if(e.tab==="events"&&e.day){bkSelectedDay=e.day;bkMonth=new Date(Date.UTC(+e.day.slice(0,4),+e.day.slice(5,7)-1,1));renderEvents();}
-        showTab(e.tab);$("brookBody").scrollTop=0;
+        showTab(e.tab);$("workspace").scrollTop=0;
         if(e.tab!=="events"){var ids={news:"bkNews",sports:"bkSports",holidays:"bkHol",sched:"bkSched"};var target=Array.from($(ids[e.tab]).querySelectorAll(".bk-news,.bk-evrow,.bk-hrow,tr")).find(function(n){return n.textContent.toLowerCase().includes(e.title.toLowerCase());});if(target)target.scrollIntoView({block:"nearest"});}
       };
       results.appendChild(b);
@@ -17765,6 +17767,7 @@ var RELAY_TTL_MS = (window.__LB_RELAY_TTL_MS || 240000); /* v74.3: a silent rela
   schoolToolbar.append(schoolRail,schoolBar);
   schoolContent.append(schoolToolbar,schoolBody);
   school.replaceChildren(schoolContent);sections(by('brookTabs'),'School information sections');
+  by('brookTabs').addEventListener('click',e=>{if(e.target.closest('[data-bktab]'))by('workspace').scrollTop=0;});
   window.WTChatView.mount();
   window.WTOffice.mount();
   function select(name){
