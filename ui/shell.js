@@ -108,6 +108,7 @@
   schoolToolbar.append(schoolRail,schoolBar);
   schoolContent.append(schoolToolbar,schoolBody);
   school.replaceChildren(schoolContent);sections(by('brookTabs'),'School information sections');
+  by('brookTabs').addEventListener('click',e=>{if(e.target.closest('[data-bktab]'))by('workspace').scrollTop=0;});
   window.WTChatView.mount();
   window.WTOffice.mount();
   function select(name){
