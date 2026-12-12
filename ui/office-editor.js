@@ -4,10 +4,10 @@
   const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls||'';if(text!=null)n.textContent=text;return n;};
   const text=v=>typeof v==='string'?v:(v||[]).map(r=>typeof r==='string'?r:r.text||'').join('');
   function change(){undo.push(structuredClone(model));if(undo.length>40)undo.shift();redo=[];dirty=true;}
-  function button(label,fn,primary=false){const b=node('button',primary?'primary-button':'office-button',label);b.type='button';b.onclick=async()=>{try{await fn();}catch(e){message(e.message);}};return b;}
+  function button(label,fn,primary=false){const b=UI.createButton({label,variant:primary?'primary':'ghost'}).element;b.className=primary?'primary-button':'office-button';b.onclick=async()=>{try{await fn();}catch(e){message(e.message);}};return b;}
   function message(value){root.querySelector('.office-editor-status').textContent=value;}
   function field(parent,label,value,fn,type='text'){
-    const wrap=node('label','office-edit-field'),input=node(type==='textarea'?'textarea':'input');if(type!=='textarea')input.type=type;input.value=value??'';input.setAttribute('aria-label',label);input.onchange=()=>{try{change();fn(type==='number'?Number(input.value):input.value);message('Unsaved draft. Preview or save your changes.');}catch(e){message(e.message);}};wrap.append(node('span','',label),input);parent.appendChild(wrap);return input;
+    const wrap=node('label','office-edit-field'),input=type==='textarea'?UI.createTextarea({label,value:String(value??''),rows:3}).element:['text','number','search'].includes(type)?UI.createInput({label,type,value:String(value??'')}).element:node('input');if(type!=='textarea')input.type=type;input.value=value??'';input.setAttribute('aria-label',label);input.onchange=()=>{try{change();fn(type==='number'?Number(input.value):input.value);message('Unsaved draft. Preview or save your changes.');}catch(e){message(e.message);}};wrap.append(node('span','',label),input);parent.appendChild(wrap);return input;
   }
   const blocks=()=>model.sections?.[section]?.blocks||model.blocks||(model.blocks=[]);
   const slides=()=>model.slides;

@@ -35,12 +35,15 @@ fs.mkdirSync(output,{recursive:true});
     assert.deepEqual(invalid,[],'Navigation glyphs stay inside viewBox including stroke');
   }
   await checkIconBounds();
-  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+  await page.getByRole('button',{name:'Compact navigation',exact:true}).click();
   assert.equal(await page.locator('body.nav-collapsed').count(),1);
-  assert.equal(await page.locator('#workspaceSidebar').evaluate(n=>n.clientWidth),67);
+  assert.equal(await page.locator('#workspaceSidebar').evaluate(n=>n.clientWidth),1440);
+  assert.equal(await page.locator('#dock .nav-label:visible').count(),0);
+  assert.ok(await page.locator('#workspace').evaluate(n=>n.getBoundingClientRect().top>=60));
   await page.screenshot({path:path.join(output,'sidebar-collapsed.png')});
-  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+  await page.getByRole('button',{name:'Show navigation labels',exact:true}).click();
   assert.equal(await page.locator('body.nav-collapsed').count(),0);
+  assert.equal(await page.locator('#dock .nav-label:visible').count(),9);
   assert.equal(await page.locator('#choiceHome').getAttribute('aria-current'),'page');
   assert.equal(await page.locator('#choiceResearch,#researchWorkspace').count(),0);
   assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
@@ -70,7 +73,7 @@ fs.mkdirSync(output,{recursive:true});
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('#'+id).getAttribute('aria-current'),'page');
     if(name==='checker'){
-      assert.equal(await page.locator('#container .checker-controls').count(),1);
+      assert.equal(await page.locator('#container .checker-controls[data-ui-surface]').count(),1);
       assert.equal(await page.locator('#container #list').count(),1);
       assert.equal(await page.locator('#container #blockerBar').count(),1);
       assert.equal(await page.locator('#container #postBar').count(),1);

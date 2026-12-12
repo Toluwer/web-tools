@@ -4,7 +4,7 @@
     var root=document.getElementById('beamView'),by=id=>document.getElementById(id);
     if(!root||root.dataset.chatMounted)return;
     root.dataset.chatMounted='1';
-    function setIcon(id,icon){var n=by(id);if(n)n.innerHTML=WTIcon(icon);}
+    function setIcon(id,icon){var n=by(id);if(n&&!n.hasAttribute('data-ui-button'))n.innerHTML=WTIcon(icon);}
     root.querySelector('.chat-brand-icon').innerHTML=WTIcon('chat');
     setIcon('beamSearchBtn','search');setIcon('beamDrawerBtn','info');setIcon('beamCloudIc','cloud');
     setIcon('beamEmojiBtn','smile');setIcon('chatAttachBtn','paperclip');setIcon('beamSend','arrowUp');

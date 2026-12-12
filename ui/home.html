@@ -1,21 +1,12 @@
 <section id="startScreen" class="welcome home-workspace" aria-labelledby="homeTitle">
   <div class="home-launchpad">
-    <header class="home-heading"><h1 id="homeTitle">Webtool</h1></header>
-    <section class="home-compose" aria-labelledby="homeComposeTitle">
-      <h2 id="homeComposeTitle">Start with AI</h2>
-      <form id="assistantForm" class="home-prompt" aria-label="Start a task with AI">
-        <textarea id="assistantPrompt" rows="2" placeholder="What are you working on?" aria-label="Message for Webtool AI"></textarea>
-        <div class="home-prompt-actions">
-          <span class="home-prompt-label">AI assistant</span>
-          <button class="primary-button home-prompt-submit" type="submit" aria-label="Continue to AI">Continue</button>
-        </div>
-      </form>
-    </section>
-    <section class="home-directory" aria-labelledby="homeToolsTitle">
-      <h2 id="homeToolsTitle">Workspaces</h2>
-      <nav class="home-apps" id="toolGrid" aria-label="Open a workspace"></nav>
-    </section>
-    <div class="home-notice" id="gustFallback" style="display:none"><span>Your browser needs permission to open a new window.</span><a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
-    <div id="startStats" style="display:none"></div>
+    <div class="home-heading"><h1 id="homeTitle">Webtool</h1></div>
+    <form id="assistantForm" class="home-prompt" aria-label="Start a task with AI">
+      <textarea id="assistantPrompt" rows="1" placeholder="Ask anything" aria-label="Message for Webtool AI"></textarea>
+      <div class="home-prompt-actions"><button class="primary-button home-prompt-submit" type="submit" aria-label="Continue to AI">Continue</button></div>
+    </form>
+    <nav class="home-directory" aria-label="Workspaces"><div class="home-apps" id="toolGrid"></div></nav>
+    <div id="gustFallback" class="home-notice" style="display:none"><span>Open the browser in a new window.</span> <a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
+    <div id="startStats" hidden></div>
   </div>
 </section>

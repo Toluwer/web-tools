@@ -1,3 +1,3 @@
-# Interface
+# Frontend
 
-The app and browser use separate Oranges presentation sheets. Engine-specific styles retain geometry, state transitions and rendering hooks. The old palette replacement pass is removed. Home, navigation and loading have independent layouts. Documents, web content, media and weather photography remain independent of application chrome. Build with `npm run build` and verify with `npm run test:ui`.
+The shell constructs a horizontal navigation system and uses Oranges components for navigation, launcher, and the supported controls. The home, tester, school, and chat templates are independently composed; the document and assistant renderers construct their main buttons and fields with Oranges. Specialized content renderers, dialogs, editor surfaces, and existing application engines retain their stable hooks for compatibility. The browser uses a separate address-first chrome. Build with `npm run build` and verify with `npm run test:ui`.

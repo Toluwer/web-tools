@@ -2,114 +2,50 @@
   <div class="beam-body chat-body" id="beamBody">
     <section class="beam-pane chat-entry" id="beamIntro">
       <div class="chat-entry-layout">
-        <div class="chat-entry-brand"><span class="chat-brand-icon" aria-hidden="true"></span><h1>Chat</h1><p>Sign in to access your conversations.</p></div>
         <div class="beam-card chat-login" aria-label="Chat account">
-          <div class="beam-avwrap" id="beamAvWrap" hidden>
-            <button class="beam-avpick" id="beamAvPick" type="button" title="Choose your picture" aria-label="Choose your profile picture">
-              <span class="bp-av big" id="beamAvPrev">?</span>
-              <span class="beam-avhint">photo</span>
-            </button>
-            <div class="beam-avnote">Your picture is cropped to a square and saved with your account.</div>
-          </div>
+          <div class="chat-entry-brand"><span class="chat-brand-icon" aria-hidden="true"></span><h1>Chat</h1></div>
+          <div class="beam-avwrap" id="beamAvWrap" hidden><button class="beam-avpick" id="beamAvPick" type="button" aria-label="Choose your profile picture"><span class="bp-av big" id="beamAvPrev">?</span><span class="beam-avhint">Choose picture</span></button><div class="beam-avnote">Your picture is saved with your account.</div></div>
           <input type="file" id="beamPfpInput" accept="image/*" hidden>
-          <div class="beam-lab" id="beamNameLab">Username</div>
+          <label class="beam-lab" id="beamNameLab" for="beamNameIn">Username</label>
           <input class="beam-name" id="beamNameIn" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Username" aria-label="Your username">
           <input class="beam-name" id="beamPwIn" type="password" maxlength="64" autocomplete="current-password" placeholder="Password" aria-label="Password">
-          <div class="beam-rowbtn">
-            <button class="t-btn" id="beamEnterBtn" type="button">Log in</button>
-            <button class="t-open" id="beamLogoutBtn" type="button" hidden>Log out</button>
-            <span class="beam-wait" id="beamGateWait"></span>
-          </div>
-          <div class="beam-links">
-            <button class="bm-link" id="beamModeBtn" type="button">Create an account</button>
-            <button class="bm-link" id="beamGuestBtn" type="button">Continue as guest</button>
-            <button class="bm-link" id="beamAcctBtn" type="button" hidden>Use an account</button>
-          </div>
-          <details class="beam-sync">
-            <summary>Sync key</summary>
-            <div class="beam-tokhint" id="beamTokHint">No key yet on this device</div>
-            <input class="beam-name" id="beamTokIn" autocomplete="off" spellcheck="false" placeholder="Paste the sync key" aria-label="Sync key">
-            <div class="beam-syncnote">Paste once on each device. Needed to create accounts, change pictures or passwords, and to save your chat while at school. Stays on this device only.</div>
-          </details>
+          <div class="beam-rowbtn"><button class="t-btn" id="beamEnterBtn" type="button">Log in</button><button class="t-open" id="beamLogoutBtn" type="button" hidden>Log out</button></div>
+          <span class="beam-wait" id="beamGateWait"></span>
+          <div class="beam-links"><button class="bm-link" id="beamModeBtn" type="button">Create an account</button><button class="bm-link" id="beamGuestBtn" type="button">Continue as guest</button><button class="bm-link" id="beamAcctBtn" type="button" hidden>Use an account</button></div>
+          <details class="beam-sync"><summary>Sync key</summary><div id="beamTokHint" class="beam-tokhint">No key yet on this device</div><input class="beam-name" id="beamTokIn" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the sync key" aria-label="Sync key"><div class="beam-syncnote">The key stays on this device.</div></details>
         </div>
       </div>
     </section>
     <div class="beam-pane chat-room" id="beamLive" hidden>
       <aside class="chat-conversations" aria-label="Conversations">
-        <div class="chat-conversation-heading"><h2>Conversations</h2></div>
         <div id="beamTabs" class="bm-tabs chat-thread-list" aria-label="Conversation list"></div>
-        <div class="chat-connection"><div class="beam-status mid" id="beamStatus">
-          <span class="bm-dot mid" id="beamDot" aria-hidden="true"></span>
-          <span id="beamPeer">Just you</span>
-          <span class="beam-path" id="beamPath"></span>
-          <button class="t-open" id="beamRelay2" type="button" hidden style="margin-left:auto">Switch to relay</button>
-          <button class="t-open push" id="beamHang" type="button" style="margin-left:auto">Disconnect</button>
-        </div></div>
+        <div class="chat-connection"><div class="beam-status mid" id="beamStatus"><span class="bm-dot mid" id="beamDot" aria-hidden="true"></span><span id="beamPeer">Just you</span><span class="beam-path" id="beamPath"></span><button class="t-open" id="beamRelay2" type="button" hidden>Switch to relay</button><button class="t-open push" id="beamHang" type="button">Disconnect</button></div></div>
       </aside>
       <section class="chat-timeline" aria-label="Current conversation">
-        <header class="beam-head chat-room-header">
-          <button class="barhome" id="beamHome" type="button" title="Back to start" aria-label="Back to start">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
+        <div class="beam-head chat-room-header">
+          <button class="barhome" id="beamHome" type="button" aria-label="Back to start" hidden>Back</button>
           <span class="chat-room-symbol" aria-hidden="true">#</span>
           <div class="beam-hgroup"><h2 class="beam-title" id="chatRoomTitle">General</h2><span class="beam-sub" id="beamSub">General chat</span></div>
-          <div class="chat-room-actions"><div class="beam-people" id="beamPeople" role="button" tabindex="0" title="Room members" aria-label="Room members"></div>
-      <button class="bp-av beam-me" id="beamMeBtn" type="button" hidden title="Account" aria-label="Account menu"></button>
-          <span class="bm-adm" id="beamAdmBadge" hidden title="Admin">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    </span>
-      <span class="bm-cloud mid" id="beamCloudIc" hidden title="">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 100-9 6 6 0 00-11.6 1.5A4 4 0 006 19h11.5z"/></svg>
-      </span>
-            <button class="bm-icbtn" id="beamSearchBtn" type="button" title="Search messages" aria-label="Search messages">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-            </button>
-            <button class="bm-icbtn" id="beamDrawerBtn" type="button" title="Members, pins, and settings" aria-label="Open the room drawer">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button></div>
-        </header>
-        <div class="bm-pinbar" id="beamPinBar" hidden></div>
-                <div class="bm-searchwrap" id="beamSearchWrap" hidden>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                  <input class="bm-searchin" id="beamSearchIn" type="text" placeholder="Search messages and people" aria-label="Search messages">
-                  <span class="bm-searchcnt" id="beamSearchCount"></span>
-                  <button class="bm-x" id="beamSearchX" type="button" aria-label="Close search">✕</button>
-                </div>
-        <div class="beam-log chat-message-list" id="beamLog" role="log" aria-label="Messages" aria-live="polite"></div>
-        <button class="bm-jump" id="beamJump" type="button" hidden>↓ New messages</button>
-        <footer class="chat-footer">
-          <div class="beam-typing" id="beamTyping" role="status" hidden></div>
-          <div class="beam-trlist" id="beamTrList"></div>
-          <div class="chat-composer">
-            <div class="beam-reply" id="beamReplyBar" hidden>
-          <span id="beamReplyTxt"></span>
-          <button class="bm-x" id="beamReplyX" type="button" aria-label="Cancel reply">✕</button>
+          <div class="chat-room-actions"><div class="beam-people" id="beamPeople" role="button" tabindex="0" aria-label="Room members"></div><button class="bp-av beam-me" id="beamMeBtn" type="button" hidden aria-label="Account menu"></button><span class="bm-adm" id="beamAdmBadge" hidden title="Admin">Admin</span><span class="bm-cloud mid" id="beamCloudIc" hidden></span><button class="bm-icbtn" id="beamSearchBtn" type="button" aria-label="Search messages"></button><button class="bm-icbtn" id="beamDrawerBtn" type="button" aria-label="Open the room drawer"></button></div>
         </div>
-                <div class="bm-cap" id="beamEditBar" hidden>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                  <span id="beamEditTxt"></span>
-                  <button class="bm-x" id="beamEditX" type="button" aria-label="Cancel edit">✕</button>
-                </div>
-                <div class="bm-cap wh" id="beamWhBar" hidden>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-                  <span id="beamWhTxt"></span>
-                  <button class="bm-x" id="beamWhX" type="button" aria-label="Cancel whisper">✕</button>
-                </div>
+        <div class="bm-pinbar" id="beamPinBar" hidden></div>
+        <div class="bm-searchwrap" id="beamSearchWrap" hidden><input class="bm-searchin" id="beamSearchIn" type="search" placeholder="Search messages" aria-label="Search messages"><span class="bm-searchcnt" id="beamSearchCount"></span><button class="bm-x" id="beamSearchX" type="button" aria-label="Close search">Close</button></div>
+        <div class="beam-log chat-message-list" id="beamLog" role="log" aria-label="Messages" aria-live="polite"></div>
+        <button class="bm-jump" id="beamJump" type="button" hidden>New messages</button>
+        <footer class="chat-footer">
+          <div class="beam-typing" id="beamTyping" role="status" hidden></div><div class="beam-trlist" id="beamTrList"></div>
+          <div class="chat-composer">
+            <div class="beam-reply" id="beamReplyBar" hidden><span id="beamReplyTxt"></span><button class="bm-x" id="beamReplyX" type="button" aria-label="Cancel reply">Close</button></div>
+            <div class="bm-cap" id="beamEditBar" hidden><span id="beamEditTxt"></span><button class="bm-x" id="beamEditX" type="button" aria-label="Cancel edit">Close</button></div>
+            <div class="bm-cap wh" id="beamWhBar" hidden><span id="beamWhTxt"></span><button class="bm-x" id="beamWhX" type="button" aria-label="Cancel whisper">Close</button></div>
             <div class="beam-chatrow" role="group" aria-label="Message composer">
               <textarea class="beam-msg" id="beamMsg" rows="1" placeholder="Message" aria-label="Message"></textarea>
-              <div class="chat-composer-toolbar">
-                <button class="bm-emoji-btn chat-tool-button" id="beamEmojiBtn" type="button" aria-label="Insert emoji" title="Insert emoji"></button>
-                <button class="chat-tool-button" id="chatAttachBtn" type="button" aria-label="Attach files" title="Attach files"></button>
-                <span class="chat-composer-spacer"></span>
-                <button class="t-btn chat-send" id="beamSend" type="button" aria-label="Send message" title="Send message"></button>
-              </div>
-              <div class="beam-emoji" id="beamEmoji" hidden></div>
-              <div class="bm-atpop" id="beamAtPop" hidden></div>
+              <div class="chat-composer-toolbar"><button class="bm-emoji-btn chat-tool-button" id="beamEmojiBtn" type="button" aria-label="Insert emoji"></button><button class="chat-tool-button" id="chatAttachBtn" type="button" aria-label="Attach files"></button><button class="t-btn chat-send" id="beamSend" type="button" aria-label="Send message"></button></div>
+              <div class="beam-emoji" id="beamEmoji" hidden></div><div class="bm-atpop" id="beamAtPop" hidden></div>
             </div>
           </div>
         </footer>
-        <div class="beam-drop" id="beamDrop" tabindex="0" role="button" aria-label="Choose files to send">Drop files here</div>
-        <input type="file" id="beamFileInput" multiple hidden>
+        <div class="beam-drop" id="beamDrop" tabindex="0" role="button" aria-label="Choose files to send">Drop files here</div><input type="file" id="beamFileInput" multiple hidden>
       </section>
     </div>
     <div class="beam-pane" id="beamFail" hidden>

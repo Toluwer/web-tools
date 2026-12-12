@@ -5,15 +5,14 @@
     V.tabs.textContent="";
     function makeThread(name,key,count){
       var line=el("div","chat-thread-row"),active=viewDM===key;
-      var b=el("button","bm-tab"+(key?" dm":"")+(active?" on":""));b.type="button";
+      var b=UI.createButton({label:name,icon:"hash",variant:"ghost"}).element;b.className="bm-tab"+(key?" dm":"")+(active?" on":"");
       b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",name);b.title=name;
-      var icon=el("span","chat-thread-icon");
-      if(key)icon.appendChild(avatarEl(name));else icon.innerHTML=WTIcon("hash");
-      b.append(icon,el("span","bm-tablab",name));
+      var icon=b.firstElementChild;icon.classList.add("chat-thread-icon");
+      if(key)icon.replaceChildren(avatarEl(name));b.lastElementChild.classList.add("bm-tablab");
       if(count)b.appendChild(el("span","bm-tabdot",String(count)));
       b.addEventListener("click",function(){dmSwitch(key);});
       line.appendChild(b);
-      if(key){var x=el("button","bm-tabx chat-icon-button");x.type="button";x.innerHTML=WTIcon("close");x.setAttribute("aria-label","Close conversation with "+name);x.title="Close conversation";x.addEventListener("click",function(){dmClose(key);});line.appendChild(x);}
+      if(key){var x=UI.createIconButton({label:"Close conversation with "+name,icon:"x",variant:"ghost",size:"small"}).element;x.className="bm-tabx chat-icon-button";x.setAttribute("aria-label","Close conversation with "+name);x.title="Close conversation";x.addEventListener("click",function(){dmClose(key);});line.appendChild(x);}
       return line;
     }
     V.tabs.appendChild(makeThread("General","",0));
