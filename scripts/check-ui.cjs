@@ -73,7 +73,11 @@ fs.mkdirSync(output,{recursive:true});
     await page.waitForTimeout(1800);
     assert.equal(await page.locator('#'+id).getAttribute('aria-current'),'page');
     if(name==='checker'){
-      assert.equal(await page.locator('#container .checker-controls[data-ui-surface]').count(),1);
+      const controls=page.locator('#container .checker-controls');
+      assert.equal(await controls.count(),1);
+      assert.equal(await controls.evaluate(n=>n.style.boxSizing),'border-box','Oranges createSurface applies inline box sizing');
+      assert.equal(await controls.locator('.checker-control').count(),2);
+      assert.equal(await controls.evaluate(n=>getComputedStyle(n).flexDirection),'column');
       assert.equal(await page.locator('#container #list').count(),1);
       assert.equal(await page.locator('#container #blockerBar').count(),1);
       assert.equal(await page.locator('#container #postBar').count(),1);
