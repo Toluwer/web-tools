@@ -174,7 +174,7 @@
     launcher.append(button);
   });
   var oldSubmit=$('assistantForm').querySelector('button[type=submit]');
-  var submit=orangeIconButton({label:'Continue to AI',icon:'arrow-up',variant:'primary',type:'submit'},'primary-button home-prompt-submit');
+  var submit=orangeIconButton({label:'Continue to AI',icon:'arrow-up',variant:'primary',size:'large',type:'submit'},'primary-button home-prompt-submit');
   oldSubmit.replaceWith(submit);
   var homePrompt=$('assistantPrompt');
   function resizeHomePrompt(){homePrompt.style.height='auto';homePrompt.style.height=Math.min(homePrompt.scrollHeight,176)+'px';}
