@@ -22,10 +22,14 @@ function recolor(css){
 }
 const extra="\n:root{color-scheme:light;--control-radius:8px;--panel-radius:12px;--radius:12px;--radius-sm:5px;--control-height:36px;--control-compact:28px;--control-touch:44px;--control-bg:#EAE1D3;--control-hover:#EEE4D5;--control-pressed:#E4D5C1;--control-border:#DED5C7;--control-border-active:#887460;--bg:#F5EFE4;--surface:#FBF6ED;--surface-2:#EAE1D3;--ink:#362D24;--ink-soft:#675848;--accent:#A84F20;--accent-soft:#F0DCC6;--action-ink:#FFF7EC;--ui-font:\"DM Sans\",system-ui,sans-serif}\nhtml,body{background:var(--bg);color:var(--ink)}\n.workspace-sidebar,body>.workspace-nav{background:#FBF6ED}\n.workspace-nav .nav-item[data-ui-button]{justify-content:flex-start;gap:12px;border-radius:8px;min-height:36px;color:#675848}\n.workspace-nav .nav-item[data-ui-button].on{background:#F0DCC6;color:#833D1A}\n.workspace-nav .nav-item.on::before{display:none}\n.nav-brand-mark{background:#F0DCC6;color:#97421D}\n.nav-collapsed .workspace-nav .nav-item[data-ui-button]{justify-content:center}\n.nav-collapsed .workspace-nav .nav-item .nav-label{display:none}\n.home-launchpad{width:min(100%,720px);gap:24px}\n.home-heading h1{font-size:26px;letter-spacing:0}\n.home-prompt{background:#FBF6ED;border-radius:12px}\n.home-app[data-ui-button]{display:flex;flex-direction:column;justify-content:center;gap:10px;white-space:normal;min-height:100px;padding:12px 8px;border-radius:12px;background:#FBF6ED;border:1px solid #DED5C7;color:#362D24}\n.home-app[data-ui-button]:hover{background:#EEE4D5;color:#362D24}\n.home-app[data-ui-button] .home-app-icon{width:36px;height:36px;display:grid!important;place-items:center;background:#F0DCC6;color:#97421D;border-radius:8px}\n.home-app[data-ui-button] .home-app-name{font-size:13px;text-align:center}\n.home-prompt-submit[data-ui-button]{background:#A84F20;color:#FFF7EC;border-radius:8px}\n.home-prompt-submit[data-ui-button]:hover{background:#96441B}\n.primary-button,.t-btn{color:#FFF7EC}\n@media(max-width:640px){body>.workspace-nav .nav-item[data-ui-button]{justify-content:center}body>.workspace-nav .nav-item .nav-label{display:none}}\n@media(max-width:480px){.home-app[data-ui-button]{min-height:88px;padding:8px 2px}.home-app[data-ui-button] .home-app-name{font-size:12px}}\n";
 
+const controls=read('ui/oranges-controls.js');
+const dynamic=read('ui/oranges-dynamic.js');
 const lib=read('ui/vendor/oranges.js').replace(/<\/script/gi,'<\\/script');
 for(const file of ['WebTool.html','GUST.html','loader.html','ui/browser-loader.html']){
   let html=read(file);
   html=html.replace(/<!-- oranges-preview:start -->[\s\S]*?<!-- oranges-preview:end -->\s*/g,'');
+  html=html.replace(/<!-- oranges-controls:start -->[\s\S]*?<!-- oranges-controls:end -->\s*/g,'');
+  html=html.replace(/<!-- oranges-dynamic:start -->[\s\S]*?<!-- oranges-dynamic:end -->\s*/g,'');
   const headEnd=html.indexOf('</head>');
   if(headEnd<0)throw Error('Missing document head in '+file);
   let head=html.slice(0,headEnd);
@@ -37,7 +41,11 @@ for(const file of ['WebTool.html','GUST.html','loader.html','ui/browser-loader.h
   if(file==='WebTool.html'){
     const marker='<!-- webtool-shell:start -->';
     if(!html.includes(marker))throw Error('Oranges shell anchor missing');
-    html=html.replace(marker,()=>'<!-- oranges-preview:start -->\n<script>'+lib+'</script>\n<!-- oranges-preview:end -->\n'+marker);
+    html=html.replace('</head>',()=> '<!-- oranges-preview:start -->\n<script>'+lib+'</script>\n<!-- oranges-preview:end -->\n</head>');
+    const mainEnd=html.indexOf('</main>');
+    if(mainEnd<0)throw Error('Oranges control mount anchor missing');
+    html=html.slice(0,mainEnd)+'</main>\n<!-- oranges-controls:start -->\n<script>'+controls+'</script>\n<!-- oranges-controls:end -->\n'+html.slice(mainEnd+7);
+    html=html.replace(/<\/body>\s*<\/html>\s*$/,()=> '<!-- oranges-dynamic:start -->\n<script>'+dynamic+'</script>\n<!-- oranges-dynamic:end -->\n</body>\n</html>\n');
   }
   write(file,html);
 }
