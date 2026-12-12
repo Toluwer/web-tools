@@ -1,0 +1,32 @@
+<div class="games" id="moviesView" style="display:none" aria-label="Movies and series">
+  <div class="games-head">
+    <div class="games-title-row">
+      <button id="moviesHome" class="barhome" type="button" aria-label="Back to start" hidden>Back</button>
+      <button id="mvSignal" class="mv-sig" type="button" aria-label="Data route"></button>
+    </div>
+    <div class="games-tools mv-tools">
+      <div class="mv-tabs" aria-label="Categories">
+        <button class="mv-tab on" id="mvTabTrending" type="button">Trending</button>
+        <button class="mv-tab" id="mvTabFilms" type="button">Films</button>
+        <button class="mv-tab" id="mvTabSeries" type="button">Series</button>
+        <button class="mv-tab" id="mvTabAnime" type="button">Anime</button>
+      </div>
+      <input id="mvSearch" class="g-input" type="search" placeholder="Find a title" aria-label="Search movies and series" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <div id="mvBody" class="g-body">
+    <section id="mvResume" class="mv-resume" style="display:none" aria-label="Continue watching">
+      <h2 class="mv-resume-label">Continue watching</h2><div id="mvRstrip" class="mv-rstrip"></div>
+    </section>
+    <div class="g-state" id="mvState" role="status"><div>Loading…</div><button id="mvRetry" class="g-retry" type="button" style="display:none">Try again</button></div>
+    <div id="mvGrid" class="mv-grid" style="display:none" aria-label="Titles"></div><div id="mvMore" class="g-sentinel"></div><section id="mvDetail" class="mv-detail" style="display:none"></section>
+  </div>
+  <section id="mvPlayer" class="g-player" style="display:none" aria-label="Player">
+    <div class="g-phead">
+      <button class="g-back" id="mvBack" type="button" aria-label="Back">Back</button>
+      <div class="g-pmeta"><div id="mvPName" class="g-pname"></div><div id="mvPSub" class="g-pauthor"></div></div>
+      <div class="g-pbtns"><button class="g-pbtn" id="mvPrev" type="button" aria-label="Previous episode">Previous</button><button class="g-pbtn" id="mvNext" type="button" aria-label="Next episode">Next</button><span id="mvReels" class="mv-reels"></span><button class="g-pbtn" id="mvFull" type="button" aria-label="Fullscreen">Fullscreen</button></div>
+    </div>
+    <iframe class="g-frame" id="mvFrame" title="player" allowfullscreen referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture"></iframe>
+  </section>
+</div>

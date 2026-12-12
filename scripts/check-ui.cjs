@@ -95,6 +95,9 @@ fs.mkdirSync(output,{recursive:true});
   assert.notEqual(await page.locator('.wt-in').evaluate(n=>getComputedStyle(n).color),'rgba(0, 0, 0, 0)');
   await page.screenshot({path:path.join(output,'assistant-desktop.png')});
   await page.getByRole('button',{name:'Settings',exact:true}).click();
+  assert.equal(await page.locator('.assistant-settings:visible [data-ui-toggle]').count(),2);
+  assert.equal(await page.locator('.assistant-settings:visible select[data-ui-field]').count(),2);
+  assert.equal(await page.locator('.assistant-settings:visible .assistant-settings-header').count(),1);
   await page.screenshot({path:path.join(output,'ai-settings-desktop.png')});
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   for(const width of [320,390,768]){

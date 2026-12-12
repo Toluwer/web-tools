@@ -3,10 +3,10 @@
   const ui=window.UI;
   if(!ui)throw Error('Oranges library is unavailable');
   const handles=[];
-  const icons={beamSearchBtn:'search',beamDrawerBtn:'menu',beamSearchX:'x',beamReplyX:'x',beamEditX:'x',beamWhX:'x',beamEmojiBtn:'smile',chatAttachBtn:'paperclip',beamSend:'send',brookRefresh:'refresh-cw',brookHome:'arrow-left',beamHome:'arrow-left',beamDrawerX:'x'};
+  const icons={mvBack:'arrow-left',mvFull:'maximize',mvPrev:'chevron-left',mvNext:'chevron-right',beamSearchBtn:'search',beamDrawerBtn:'menu',beamSearchX:'x',beamReplyX:'x',beamEditX:'x',beamWhX:'x',beamEmojiBtn:'smile',chatAttachBtn:'paperclip',beamSend:'send',brookRefresh:'refresh-cw',brookHome:'arrow-left',beamHome:'arrow-left',beamDrawerX:'x'};
   const primary=/^(testBtn|beamEnterBtn|beamSend|beamRetry|beamPwSave|beamAdmGo|beamAdmPost)$/;
   const fields=['assistantPrompt','testInput','listSearch','mvSearch','bkSearch','beamNameIn','beamPwIn','beamTokIn','beamSearchIn','beamMsg','beamPwOld','beamPwNew','beamAdmIn','beamAdmNote'];
-  const buttons=['testBtn','testerClear','testHome','brookRefresh','brookHome','beamEnterBtn','beamLogoutBtn','beamModeBtn','beamGuestBtn','beamAcctBtn','beamRelay2','beamHang','beamHome','beamSearchBtn','beamDrawerBtn','beamSearchX','beamReplyX','beamEditX','beamWhX','beamEmojiBtn','chatAttachBtn','beamSend','beamRetry','beamRelayBtn','beamPwSave','beamPwX','beamAdmGo','beamAdmX','beamAdmRoster','beamAdmClear','beamAdmPics','beamAdmTrim','beamAdmPost','beamAdmQuit','beamDrawerX','beamDpic','beamDpw','beamDout','beamExportBtn','beamDhang','beamDadm'];
+  const buttons=['mvRetry','mvPrev','mvNext','mvFull','mvBack','testBtn','testerClear','testHome','brookRefresh','brookHome','beamEnterBtn','beamLogoutBtn','beamModeBtn','beamGuestBtn','beamAcctBtn','beamRelay2','beamHang','beamHome','beamSearchBtn','beamDrawerBtn','beamSearchX','beamReplyX','beamEditX','beamWhX','beamEmojiBtn','chatAttachBtn','beamSend','beamRetry','beamRelayBtn','beamPwSave','beamPwX','beamAdmGo','beamAdmX','beamAdmRoster','beamAdmClear','beamAdmPics','beamAdmTrim','beamAdmPost','beamAdmQuit','beamDrawerX','beamDpic','beamDpw','beamDout','beamExportBtn','beamDhang','beamDadm'];
   function replace(old,handle){
     const el=handle.element;
     for(const a of old.attributes)if(!['data-ui-button','data-ui-icon-button','data-ui-field','data-size','data-variant'].includes(a.name))el.setAttribute(a.name,a.value);
