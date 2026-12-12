@@ -47,33 +47,14 @@ button[data-ui-button]:disabled{color:#8D8073;background:var(--control-bg)}
 .library-toolbar .games-tools{flex-direction:row}
 .library-toolbar .g-input{width:100%;max-width:none}
 .library-toolbar .mv-tabs{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.library-toolbar .mv-tab[data-ui-button],#brookView .bk-tab[data-ui-button]{background:transparent;color:var(--ink-soft);border:0;border-radius:8px}
-.library-toolbar .mv-tab.on,#brookView .bk-tab.on{background:var(--accent-soft);color:var(--selected-ink)}
-.library-toolbar .mv-tab.on:after,#brookView .bk-tab.on:after{display:none}
+.library-toolbar .mv-tab[data-ui-button]{background:transparent;color:var(--ink-soft);border:0;border-radius:8px}
+.library-toolbar .mv-tab.on{background:var(--accent-soft);color:var(--selected-ink)}
+.library-toolbar .mv-tab.on:after{display:none}
 .library-content .g-body{padding:24px 0 36px}
 .library-content .mv-grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .library-content .mv-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;border:0;border-radius:12px;padding:0 0 12px;background:var(--surface);overflow:hidden}
 .library-content .mv-card:hover{background:var(--control-hover)}
 .library-content .mv-card img{border-radius:0}
-#brookView .brook-content{width:min(100%,1160px);margin:0 auto;display:grid;grid-template-columns:164px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:16px 24px;padding:24px 24px 0;min-width:0;min-height:0}
-#brookView .school-navigation{grid-column:1;grid-row:1/3;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;align-self:start;min-width:0}
-#brookView .brook-tabs{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:transparent}
-#brookView .bk-tab[data-ui-button]{justify-content:flex-start;width:100%;height:38px;min-height:38px}
-#brookView .brook-bar{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;min-width:0;padding:4px 0 12px;background:transparent;border-bottom:1px solid var(--line);gap:10px}
-#brookView .brook-id{display:flex;gap:8px;min-width:0}
-#brookView .brook-name{display:none}
-#brookView .brook-logo{width:34px;height:34px}
-#brookView .brook-body{grid-column:2;grid-row:2;min-width:0;padding:0 0 28px;overflow:auto;background:transparent}
-#brookView .bk-search-area{max-width:none;align-self:stretch}
-#brookView .bk-search-box{padding:0;border:0;background:transparent}
-#brookView .bk-search-box input[data-ui-field]{padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
-#brookView .bk-search-results{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-raised)}
-#brookView .bk-dashboard{gap:16px}
-#brookView .bk-panel,#brookView .bk-card,#brookView .bk-calendar,#brookView .bk-agenda{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none}
-#brookView .bk-current{background:var(--accent-soft);border:0;border-radius:12px;color:var(--ink)}
-#brookView .bk-day.selected,#brookView .bk-brow.now{background:var(--accent-soft);color:var(--selected-ink)}
-#brookView .bk-day.is-today{outline:1px solid var(--accent)}
-#brookView .bk-kv>div{gap:20px}
 .chat-workspace,.chat-body{min-height:0;height:100%;min-width:0}
 .chat-entry-layout{width:min(100%,390px);margin:auto}
 .chat-entry-brand{align-items:center;gap:10px;margin-bottom:12px}
@@ -170,17 +151,10 @@ body[data-view=ai] .ai-workspace>.ai-history{position:absolute;inset:0 0 0 auto;
 .ai-workspace{padding-right:0}
 body[data-view=ai] .ai-workspace>.ai-history{display:none}
 .ai-empty{right:20px}
-#brookView .brook-content{grid-template-columns:130px minmax(0,1fr);gap:12px 16px;padding:18px 18px 0}
 }
 @media(max-width:800px){
 #container .checker-workspace{grid-template-columns:1fr;padding:20px 16px}
 #container .checker-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
-#brookView .brook-content{display:flex;flex-direction:column;padding:16px 16px 0}
-#brookView .school-navigation{padding:6px;align-self:stretch}
-#brookView .brook-tabs{flex-direction:row;flex-wrap:wrap;justify-content:space-between}
-#brookView .bk-tab[data-ui-button]{width:auto;flex:1 1 auto;justify-content:center;font-size:12px}
-#brookView .brook-bar{padding:0 0 8px}
-#brookView .brook-body{padding:0 0 24px;overflow:visible}
 .library-toolbar{flex-direction:column;align-items:stretch;gap:8px}
 .library-toolbar .games-head{max-width:none}
 .office-file-list{grid-template-columns:1fr}

@@ -49,9 +49,18 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   assert.equal(await page.locator('.brook-content .workspace-section-nav').count(),1);
   assert.equal(await page.locator('#workspaceSidebar #brookTabs').count(),0);
   await page.locator('#brookWrap').waitFor({state:'visible'});
+  assert.equal(await page.locator('.brook-bar #bkSearch[data-ui-field]').count(),1,'School search lives in the toolbar');
   for(const tab of ['today','events','sports','news','sched','holidays']){
     await page.locator('[data-bktab="'+tab+'"]').click();
     assert.equal(await page.locator('[data-bktab="'+tab+'"]').getAttribute('aria-pressed'),'true');
+    if(tab==='today'){
+      assert.equal(await page.locator('.bk-overview .bk-current').count(),1);
+      assert.equal(await page.locator('.bk-overview .bk-break').count(),1);
+      assert.equal(await page.locator('.bk-main-column .bk-current').count(),0);
+    }
+    if(tab==='events'){
+      const day=page.locator('.bk-day').first();await day.click();assert.equal(await day.getAttribute('aria-pressed'),'true');
+    }
     await page.screenshot({path:path.join(output,'school-'+tab+'.png')});
     if(tab==='sports'){const tag=page.locator('.bk-tag.away:visible').first();await tag.waitFor();assert.equal(await tag.evaluate(n=>n.getBoundingClientRect().height<30),true,'Away tag stays compact');}
     if(tab==='sched')assert.equal(await page.locator('.bk-kv > div').evaluateAll(rows=>rows.every(row=>row.querySelector('.v').getBoundingClientRect().left-row.querySelector('.k').getBoundingClientRect().right>=16)),true,'School labels and values have a real layout gap');
