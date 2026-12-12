@@ -42,7 +42,7 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
   const primary=page.locator('#assistantForm .primary-button');
   assert.equal(await primary.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(168, 79, 32)');
-  assert.equal(await primary.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'8px');
+  assert.equal(await primary.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'12px');
   assert.ok(await primary.evaluate(e=>e.getBoundingClientRect().height)>=40);
   await page.screenshot({path:path.join(output,'home-desktop.png')});
   await page.locator('#startScreen [data-tool="choiceTest"]').click();
