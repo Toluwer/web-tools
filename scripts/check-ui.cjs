@@ -41,7 +41,7 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.locator('#choiceResearch,#researchWorkspace').count(),0);
   assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
   const primary=page.locator('#assistantForm .primary-button');
-  assert.equal(await primary.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(59, 130, 246)');
+  assert.equal(await primary.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(168, 79, 32)');
   assert.equal(await primary.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'6px');
   assert.ok(await primary.evaluate(e=>e.getBoundingClientRect().height)>=40);
   await page.screenshot({path:path.join(output,'home-desktop.png')});

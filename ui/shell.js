@@ -1,6 +1,22 @@
 /* Workspace navigation and launcher. */
 (function () {
   'use strict';
+  const oranges = window.UI;
+  if (!oranges) throw Error('Oranges did not initialize');
+  const routeIcons={choiceHome:'house',choiceAI:'sparkles',choiceDocuments:'files',choiceBeam:'message-circle',choiceBrook:'school',choiceMovies:'film',choiceGust:'globe',choiceChecker:'list-checks',choiceTest:'link'};
+  const componentHandles=[];
+  function orangeButton(options, className){
+    const handle=oranges.createButton(options);
+    componentHandles.push(handle);
+    if(className)handle.element.className=className;
+    return handle.element;
+  }
+  function orangeIconButton(options,className){
+    const handle=oranges.createIconButton(options);
+    componentHandles.push(handle);
+    handle.element.className=className;
+    return handle.element;
+  }
   const iconMap={choiceHome:'home',choiceChecker:'checker',choiceTest:'test',choiceMovies:'movies',choiceBrook:'school',choiceBeam:'chat',choiceGust:'browser'};
   Object.keys(iconMap).forEach(function(id){var b=document.getElementById(id);b.querySelector('svg').outerHTML=WTIcon(iconMap[id]);});
   [['choiceAI','AI assistant','ai'],['choiceDocuments','Documents','documents']].forEach(function(item){var b=document.createElement('button');b.id=item[0];b.type='button';b.className='dock-item';b.innerHTML=WTIcon(item[2])+'<span class="dk-lab">'+item[1]+'</span>';document.getElementById('dock').appendChild(b);b.addEventListener('click',function(){if(item[0]==='choiceAI')window.__wtAi.open();else window.showView('documents');});});
@@ -91,7 +107,7 @@
   var brandRow=node('header','nav-brand-row'),brand=node('div','nav-brand'),mark=node('span','nav-brand-mark');
   mark.innerHTML=WTIcon('brand');mark.setAttribute('aria-hidden','true');
   brand.append(mark,node('strong','nav-brand-text','Webtool'));
-  var collapse=node('button','nav-collapse');collapse.type='button';collapse.innerHTML=WTIcon('panel');collapse.setAttribute('aria-controls','dock');
+  var collapse=orangeIconButton({label:'Collapse sidebar',icon:'panel-left',variant:'ghost'},'nav-collapse');collapse.setAttribute('aria-controls','dock');
   brandRow.append(brand,collapse);globalSide.append(brandRow);
   var sideNav=$('dock');sideNav.className='dock workspace-nav';sideNav.setAttribute('aria-label','Workspaces');
   sideNav.querySelectorAll('.rail-brand,.dock-divider').forEach(function(n){n.remove();});
@@ -106,12 +122,11 @@
     if(group.name){var caption=node('span','nav-group-label',group.name);caption.setAttribute('aria-hidden','true');section.append(caption);}
     group.ids.forEach(function(id){
       var item=$(id),label=id==='choiceHome'?'Home':tools.find(function(t){return t.id===id;}).name;
-      var svg=item.querySelector('svg');
-      var glyph=node('span','nav-icon');glyph.setAttribute('aria-hidden','true');glyph.append(svg);
-      var text=node('span','dk-lab nav-label',label);
-      item.replaceChildren(glyph,text);item.className='dock-item nav-item';item.type='button';
+      var original=item;
+      item=orangeButton({label:label,icon:routeIcons[id],variant:'ghost',onClick:function(){original.click();}},'dock-item nav-item');
+      item.id=id;item.firstElementChild.classList.add('nav-icon');item.lastElementChild.classList.add('dk-lab','nav-label');
       item.setAttribute('aria-label',label);item.title=label;
-      section.append(item);
+      original.removeAttribute('id');original.remove();section.append(item);
     });
     sideNav.append(section);
   });
@@ -153,14 +168,14 @@
   launchOrder.forEach(function(id){
     var t=tools.find(function(entry){return entry.id===id;});
     if(!t)return;
-    var button=node('button','tool-card home-app');button.type='button';button.dataset.tool=id;
-    button.setAttribute('aria-label',t.name);
-    var glyph=node('span','home-app-icon');glyph.setAttribute('aria-hidden','true');
-    glyph.append($(id).querySelector('svg').cloneNode(true));
-    button.append(glyph,node('span','home-app-name',t.name));
-    button.addEventListener('click',function(){openTool(id);});
+    var button=orangeButton({label:t.name,icon:routeIcons[id],variant:'secondary',onClick:function(){openTool(id);}},'tool-card home-app');
+    button.dataset.tool=id;button.setAttribute('aria-label',t.name);
+    button.firstElementChild.classList.add('home-app-icon');button.lastElementChild.classList.add('home-app-name');
     launcher.append(button);
   });
+  var oldSubmit=$('assistantForm').querySelector('button[type=submit]');
+  var submit=orangeIconButton({label:'Continue to AI',icon:'arrow-up',variant:'primary',type:'submit'},'primary-button home-prompt-submit');
+  oldSubmit.replaceWith(submit);
   var homePrompt=$('assistantPrompt');
   function resizeHomePrompt(){homePrompt.style.height='auto';homePrompt.style.height=Math.min(homePrompt.scrollHeight,176)+'px';}
   homePrompt.addEventListener('input',resizeHomePrompt);

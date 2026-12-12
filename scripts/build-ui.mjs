@@ -125,4 +125,5 @@ await import('./upgrade-workspaces.mjs?build='+Date.now());
 await import('./upgrade-wisps.mjs?build='+Date.now());
 await import('./upgrade-generation.mjs?build='+Date.now());
 
-console.log('Embedded Webtool and browser designs, and rebuilt the navigation shell.');
+await import('./upgrade-oranges.mjs?build='+Date.now());
+console.log('Embedded Oranges preview and rebuilt the navigation shell.');

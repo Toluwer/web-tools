@@ -2,7 +2,7 @@ name: Build and verify UI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, oranges-preview]
     paths:
       - 'ui/**'
       - 'scripts/**'
@@ -26,6 +26,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Upload preview HTML
+        if: github.ref == 'refs/heads/oranges-preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oranges-preview
+          path: |
+            WebTool.html
+            GUST.html
+            loader.html
       - name: Install browser
         run: npx playwright install --with-deps chrome
       - name: Verify UI
