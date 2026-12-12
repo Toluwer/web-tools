@@ -32,7 +32,7 @@
     var box = $("bkToday"), tk = todayKey(), p = etParts(), now = p.h * 60 + p.mi;
     box.textContent = "";
     var heading = el("div", "bk-day-heading");
-    heading.append(el("h2", null, "Today"), el("div", "bk-day-date", etLongDate() + ", " + etClock() + " ET"));
+    heading.append(el("div", "bk-day-date", etLongDate()), el("span", "bk-clock", etClock() + " ET"));
     box.appendChild(heading);
     var overview = el("div", "bk-overview"), grid = el("div", "bk-dashboard"), primary = el("div", "bk-main-column"), side = el("div", "bk-side-column");
     var holidays = (state.district || []).filter(function(h) { return isKeyDate(h.title) && bkDateKey(h); });
@@ -54,11 +54,10 @@
     }
     overview.appendChild(hero);
     var timeline = el("div", "bk-bell");
-    if (holiday || weekend) timeline.appendChild(el("p","bk-empty","No regular bell schedule today."));
-    else if (early) timeline.appendChild(el("p","bk-empty","Today's schedule may differ from the regular bell times."));
-    else rows.forEach(function(r) {
-      var row = el("div","bk-brow" + (r === active ? " now" : r === next ? " next" : now >= r.e ? " past" : "") + (r.lunch ? " lunch" : ""));
-      row.append(el("span","n",r.n),el("span","tt",fmtMin(r.s) + " – " + fmtMin(r.e)),el("span","st",r === active ? "Now" : r === next ? "Next" : ""));
+    if (holiday || weekend || early) timeline.appendChild(el("p","bk-schedule-note",early?"Early release: regular times are shown below.":"Regular school-day times"));
+    rows.forEach(function(r) {
+      var row = el("div","bk-brow" + (!holiday && !weekend && !early ? (r === active ? " now" : r === next ? " next" : now >= r.e ? " past" : "") : "") + (r.lunch ? " lunch" : ""));
+      row.append(el("span","n",r.n),el("span","tt",fmtMin(r.s) + " – " + fmtMin(r.e)),el("span","st",holiday || weekend || early ? "" : r === active ? "Now" : r === next ? "Next" : ""));
       timeline.appendChild(row);
     });
     primary.appendChild(bkSection("Bell schedule",timeline,bkLink("Full schedule","sched")));
@@ -69,15 +68,19 @@
     } else countdown.appendChild(el("p","bk-empty","No upcoming break available."));
     var nextOff=bkSection("Next day off",countdown,bkLink("All dates","holidays"));nextOff.classList.add("bk-break");overview.appendChild(nextOff);
     box.appendChild(overview);
-    var events = (state.events || []).filter(function(e){return bkEventOn(e,tk);});
-    function agenda(title, list, tab, sports) {
-      var body=el("div");
-      if(list.length) list.forEach(function(e){body.appendChild(evRow(e,{sport:sports}));});
-      else body.appendChild(el("p","bk-empty",sports?"No games today.":"No events today."));
+    var events = (state.events || []).filter(function(e){return bkDateKey(e);});
+    function agenda(tab, sports) {
+      var pool=events.filter(function(e){return Boolean(e.athl)===sports;});
+      var today=pool.filter(function(e){return bkEventOn(e,tk);});
+      var upcoming=pool.filter(function(e){return bkDateKey(e)>tk;}).sort(function(a,b){return bkDateKey(a).localeCompare(bkDateKey(b)) || a.start-b.start;}).slice(0,3);
+      var body=el("div"), list=today.length?today:upcoming, last="";
+      if(list.length) list.forEach(function(e){var day=bkDateKey(e);if(!today.length&&day!==last){body.appendChild(el("h3","bk-agenda-date",bkDateLabel(day)));last=day;}body.appendChild(evRow(e,{sport:sports}));});
+      else body.appendChild(el("p","bk-empty",sports?"No upcoming games listed.":"No upcoming events listed."));
+      var title=today.length?(sports?"Today's games":"Today's events"):(sports?"Upcoming games":"Upcoming events");
       side.appendChild(bkSection(title,body,bkLink("View all",tab)));
     }
-    agenda("Today's events",events.filter(function(e){return !e.athl;}),"events",false);
-    agenda("Today's games",events.filter(function(e){return e.athl;}),"sports",true);
+    agenda("events",false);
+    agenda("sports",true);
     grid.append(primary,side); box.appendChild(grid);
     var latest=el("div","bk-latest");
     (state.news||[]).slice(0,3).forEach(function(n){
@@ -89,7 +92,7 @@
       latest.appendChild(item);
     });
     if(!latest.childNodes.length)latest.appendChild(el("p","bk-empty",state.announce?"Announcements are available on the News page.":"No news available."));
-    box.appendChild(bkSection("Latest news",latest,bkLink("All news","news")));
+    primary.appendChild(bkSection("Latest news",latest,bkLink("All news","news")));
   }
 
   function renderEvents() {

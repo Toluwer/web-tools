@@ -102,9 +102,12 @@
   movieContent.prepend(movieToolbar);movieToolbar.append(movieTabs,movieHead);movie.append(movieContent);
   sections(movieTabs,'Movie and series categories');if(by('mvSearch'))by('mvSearch').setAttribute('aria-label','Search movies and series');
   const school=by('brookView'),schoolContent=node('div','brook-content'),schoolRail=surface('school-navigation');
-  schoolRail.append(by('brookTabs'));schoolContent.append(schoolRail);
-  while(school.firstChild)schoolContent.append(school.firstChild);
-  school.append(schoolContent);sections(by('brookTabs'),'School information sections');
+  schoolRail.append(by('brookTabs'));
+  const schoolBar=school.querySelector('.brook-bar'),schoolBody=by('brookBody');
+  const schoolToolbar=node('div','school-toolbar');
+  schoolToolbar.append(schoolRail,schoolBar);
+  schoolContent.append(schoolToolbar,schoolBody);
+  school.replaceChildren(schoolContent);sections(by('brookTabs'),'School information sections');
   window.WTChatView.mount();
   window.WTOffice.mount();
   function select(name){

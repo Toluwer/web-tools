@@ -50,6 +50,8 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   assert.equal(await page.locator('#workspaceSidebar #brookTabs').count(),0);
   await page.locator('#brookWrap').waitFor({state:'visible'});
   assert.equal(await page.locator('.brook-bar #bkSearch[data-ui-field]').count(),1,'School search lives in the toolbar');
+  assert.equal(await page.locator('.school-toolbar #brookTabs').count(),1);
+  assert.ok(await page.locator('.brook-content').evaluate(n=>n.getBoundingClientRect().width<=1025),'School content is constrained on desktop');
   for(const tab of ['today','events','sports','news','sched','holidays']){
     await page.locator('[data-bktab="'+tab+'"]').click();
     assert.equal(await page.locator('[data-bktab="'+tab+'"]').getAttribute('aria-pressed'),'true');
@@ -57,6 +59,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
       assert.equal(await page.locator('.bk-overview .bk-current').count(),1);
       assert.equal(await page.locator('.bk-overview .bk-break').count(),1);
       assert.equal(await page.locator('.bk-main-column .bk-current').count(),0);
+      assert.ok(await page.locator('.bk-side-column .bk-evrow').count()>0,'Upcoming events appear even on days without events');
     }
     if(tab==='events'){
       const day=page.locator('.bk-day').first();await day.click();assert.equal(await day.getAttribute('aria-pressed'),'true');
@@ -110,6 +113,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   await page.locator('[data-bktab="sched"]').click();
   assert.equal(await page.locator('.brook-content #brookTabs').count(),1);
   assert.equal(await page.locator('.brook-content').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'School dashboard fits phone width');
+  assert.equal(await page.locator('#brookTabs').evaluate(n=>[...n.querySelectorAll('button')].every(b=>b.getBoundingClientRect().right<=n.getBoundingClientRect().right+1)),true,'Every school tab is visible on mobile');
   await page.screenshot({path:path.join(output,'school-schedule-mobile.png')});
   const browserPage=await browser.newPage({viewport:{width:1440,height:960}});
   browserPage.on('pageerror',e=>errors.push(e.message));
