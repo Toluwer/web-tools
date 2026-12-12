@@ -103,7 +103,7 @@
   localSections(schoolTabs,'School information sections',schoolContent,'.brook-bar');
   window.WTChatView.mount();
   // Keep the original action nodes, but replace their presentation and placement.
-  var globalSide=node('aside','workspace-sidebar');globalSide.id='workspaceSidebar';globalSide.setAttribute('aria-label','Workspace navigation');
+  var rail=oranges.createSurface({variant:'standard',density:'flush'});componentHandles.push(rail);var globalSide=rail.element;globalSide.className='workspace-sidebar';globalSide.id='workspaceSidebar';globalSide.setAttribute('role','complementary');globalSide.setAttribute('aria-label','Workspace navigation');globalSide.style.removeProperty('padding');globalSide.style.removeProperty('border-radius');
   var brandRow=node('header','nav-brand-row'),brand=node('div','nav-brand'),mark=node('span','nav-brand-mark');
   mark.innerHTML=WTIcon('brand');mark.setAttribute('aria-hidden','true');
   brand.append(mark,node('strong','nav-brand-text','Webtool'));
@@ -168,9 +168,9 @@
   launchOrder.forEach(function(id){
     var t=tools.find(function(entry){return entry.id===id;});
     if(!t)return;
-    var button=orangeButton({label:t.name,icon:routeIcons[id],variant:'secondary',onClick:function(){openTool(id);}},'tool-card home-app');
+    var button=orangeButton({label:t.name,icon:routeIcons[id],variant:'ghost',onClick:function(){openTool(id);}},'tool-card home-app');
     button.dataset.tool=id;button.setAttribute('aria-label',t.name);
-    button.firstElementChild.classList.add('home-app-icon');button.lastElementChild.classList.add('home-app-name');
+    button.firstElementChild.classList.add('home-app-icon');button.lastElementChild.classList.add('home-app-name');var description=node('span','home-app-description',t.desc);button.lastElementChild.append(description);
     launcher.append(button);
   });
   var oldSubmit=$('assistantForm').querySelector('button[type=submit]');

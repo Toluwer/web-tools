@@ -4,7 +4,7 @@
   // Register the library's real field and button styles for controls whose
   // existing event handlers, selection ranges or editor instances must survive.
   const exemplars=[ui.createButton({label:'Control'}),ui.createInput({label:'Field'})];
-  const regions='#workspace,#dock,#workspaceSidebar,.wt-panel,.wt-settings,.bm-fv';
+  const regions='#workspace,#dock,#workspaceSidebar,.wt-panel,.wt-settings,.bm-fv,.harness-dialog,.office-brief';
   function apply(root){
     const list=root.matches?.('button,input,textarea')?[root]:[];
     list.push(...(root.querySelectorAll?.('button,input,textarea')||[]));

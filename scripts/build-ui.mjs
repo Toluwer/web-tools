@@ -11,7 +11,7 @@ let html=read('WebTool.html');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
 const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n'+read('ui/checker.css')+'\n'+read('ui/brookwood.css')+'\n'+read('ui/tester.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
-html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#111111">');
+html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#F5EFE4">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
 html=html.replace(/<script id="webtool-boot">[\s\S]*?<\/script>\s*/,'');
 html=html.replace('</title>','</title>\n<script id="webtool-boot">document.documentElement.setAttribute("data-wt-boot","");document.addEventListener("DOMContentLoaded",function(){document.documentElement.removeAttribute("data-wt-boot");},{once:true});</script>');
@@ -46,7 +46,7 @@ if(!html.includes('id="workspace"')) {
     if(window.wtShellSync)window.wtShellSync(name);
   }
 \n`+html.slice(navEnd);
-  html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#111111")');
+  html=html.replace('meta.setAttribute("content", "#141311")','meta.setAttribute("content", "#F5EFE4")');
 }
 html=html.replace(/<div class="app-actions">\s*<button[^>]*\bid="openFinder"[^>]*>[\s\S]*?<\/button>\s*<\/div>/g,'');
 html=html.replace(/<dialog[^>]*\bid="toolFinder"[^>]*>[\s\S]*?<\/dialog>/g,'');
@@ -92,7 +92,7 @@ const end=html.lastIndexOf('</html>');
 html=html.slice(0,end).trimEnd()+'\n\n'+shell+'\n</body>\n</html>\n';
 html=html.replace('["input", "focus", "click", "scroll", "cut", "paste"].forEach','["input", "focus", "click", "scroll", "cut", "paste", "cm:sync"].forEach');
 html=html.replace(/((aiIn|V\.msg)\.value = "";)(?! \2\.dispatchEvent)/g,(_,assignment,input)=>assignment+' '+input+'.dispatchEvent(new Event("cm:sync"));');
-let browserLoader=read('ui/browser-loader.html').replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n</style>').replace('<title>&middot;</title>','<title>Webtool browser</title>').replace('content="#111111"','content="#141414"').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
+let browserLoader=read('ui/browser-loader.html').replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n</style>').replace('<title>&middot;</title>','<title>Webtool browser</title>').replace('content="#F5EFE4"','content="#F5EFE4"').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
 write('ui/browser-loader.html',browserLoader);
 // Escape literal script end tags because this HTML is carried inside a script.
 const loaderLiteral=JSON.stringify(browserLoader).replace(/<\//g,'<\\/');
@@ -116,8 +116,8 @@ browser=browser.replace('style="width:200px; min-width:200px; height:100%; backg
 browser=browser.replace('style="flex:1; overflow-y:auto; padding:40px 48px; display:flex; flex-direction:column; gap:32px;"','class="browser-settings-content"');
 write('GUST.html',browser);
 let loader=read('loader.html');
-loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block;visibility:hidden;background:#111111}#frame[data-ready]{visibility:visible}\nhtml,body{background:#111111}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
-loader=loader.replace('content="#111111"','content="#141414"');
+loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block;visibility:hidden;background:#F5EFE4}#frame[data-ready]{visibility:visible}\nhtml,body{background:#F5EFE4}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
+loader=loader.replace('content="#F5EFE4"','content="#F5EFE4"');
 loader=loader.replace('<div id="fail"><div><b>All routes failed</b>every host unreachable</div></div>','<div id="fail"><div><b>Unable to load Webtool</b><span>The available hosts could not be reached. Check your connection, then try again.</span><br><button id="retry" type="button">Try again</button></div></div>');
 if(!loader.includes('getElementById("retry").addEventListener'))loader=loader.replace('  ladder();','  document.getElementById("retry").addEventListener("click", ladder);\n  ladder();');
 write('loader.html',loader);
